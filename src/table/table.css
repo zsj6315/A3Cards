@@ -75,11 +75,21 @@
   pointer-events: none;
 }
 
+/* 左右座位锚点距舞台边缘 56px：靠边对齐而不是居中，徽标再宽也不会被舞台裁掉。 */
+.seat-slot-left {
+  transform: translate(0, -50%);
+}
+
+.seat-slot-right {
+  transform: translate(-100%, -50%);
+}
+
 .seat-badge {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 116px;
+  max-width: 224px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
@@ -96,12 +106,22 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   font-size: var(--font-m);
   font-weight: 600;
 }
 
+/* 长昵称截断，避免把徽标撑宽后被舞台边缘裁掉。 */
+.seat-badge-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .seat-badge-ai,
 .seat-badge-ok {
+  flex: none;
   padding: 0 6px;
   border-radius: var(--radius-pill);
   background: var(--panel-2);
@@ -385,5 +405,43 @@
     bottom: 0;
     z-index: 20;
     box-shadow: var(--shadow-2);
+  }
+
+  /* 窄屏：徽标限宽 104px，靠边对齐后仍不会压到中央出牌区。 */
+  .seat-badge {
+    min-width: 0;
+    width: 104px;
+    max-width: 104px;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .seat-badge-name {
+    font-size: var(--font-s);
+  }
+
+  .seat-badge-meta {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    font-size: var(--font-xs);
+  }
+}
+
+/* ---------- 矮屏：结算面板改为顶部对齐 + 可滚动，避免主按钮被舞台裁掉 ---------- */
+
+@media (max-height: 520px) {
+  .table .result-overlay,
+  .table .oc-result-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding: var(--space-2);
+  }
+
+  .table .result-card {
+    width: min(440px, 100%);
+    margin: auto 0;
+    padding: var(--space-3);
   }
 }

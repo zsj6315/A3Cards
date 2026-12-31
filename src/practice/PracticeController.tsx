@@ -89,6 +89,10 @@ export function PracticeController({ onExit }: { onExit: () => void }): JSX.Elem
   const [banner, setBanner] = useState<string | null>(null);
   const [passSeat, setPassSeat] = useState<Seat | null>(null);
   const [reorderMode, setReorderMode] = useState(false);
+  // 窄屏（≤900px）侧栏会变成覆盖在舞台上的抽屉，默认收起，避免永久遮挡出牌区与右侧座位。
+  const [trackerOpen, setTrackerOpen] = useState<boolean>(() => (
+    typeof window === 'undefined' || !window.matchMedia('(max-width: 900px)').matches
+  ));
 
   const interaction = useHandInteraction();
   const gameRef = useRef<GameState>(game);
@@ -129,6 +133,14 @@ export function PracticeController({ onExit }: { onExit: () => void }): JSX.Elem
     const timer = window.setTimeout(() => setBanner(null), BANNER_MS);
     return () => window.clearTimeout(timer);
   }, [banner]);
+
+  // 视口跨过 900px 断点时按默认开合，避免窄屏下抽屉一直盖住牌桌。
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 900px)');
+    const sync = (): void => setTrackerOpen(!media.matches);
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
 
   const beginSetup = useCallback((state: GameState): void => {
     if (!state.round) {
@@ -1326,6 +1338,13 @@ export function PracticeController({ onExit }: { onExit: () => void }): JSX.Elem
       >
         {reorderMode ? '拖动排序中' : '拖动排序'}
       </button>
+      <button
+        type="button"
+        className={`btn btn-sm ${trackerOpen ? 'btn-on' : ''}`}
+        onClick={() => setTrackerOpen((open) => !open)}
+      >
+        {trackerOpen ? '收起记牌器' : '记牌器'}
+      </button>
       {manual && (
         <span className="hint">手动顺序已生效</span>
       )}
@@ -1377,7 +1396,9 @@ export function PracticeController({ onExit }: { onExit: () => void }): JSX.Elem
         view={view}
         top={top}
         actions={actions}
-        side={<TrackerPanel sections={trackerSections} />}
+        side={trackerOpen ? (
+          <TrackerPanel sections={trackerSections} onClose={() => setTrackerOpen(false)} />
+        ) : null}
         overlays={overlays}
         onCardClick={handleCardClick}
         onHandPointerDown={handlePointerDown}

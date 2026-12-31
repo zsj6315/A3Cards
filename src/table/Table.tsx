@@ -86,7 +86,7 @@ export function Table({
                 return (
                   <div
                     key={seat.seat}
-                    className="seat-slot"
+                    className={`seat-slot seat-slot-${seat.position}`}
                     style={{
                       left: anchor.x,
                       top: anchor.y,
