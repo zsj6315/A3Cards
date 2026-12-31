@@ -246,6 +246,8 @@ async function main(): Promise<void> {
   let top2 = 0;
   let rankSum = 0;
   let scoreDiffSum = 0;
+  const ranks: number[] = [];
+  const scoreDiffs: number[] = [];
 
   for (let gameIndex = 0; gameIndex < games; gameIndex += 1) {
     const modelSeat = (gameIndex % 4) as Seat;
@@ -261,6 +263,8 @@ async function main(): Promise<void> {
     top2 += result.top2 ? 1 : 0;
     rankSum += result.rank;
     scoreDiffSum += result.scoreDiff;
+    ranks.push(result.rank);
+    scoreDiffs.push(result.scoreDiff);
     console.error(
       `[benchmark] game ${gameIndex + 1}/${games} seat=${modelSeat} `
       + `rank=${result.rank} scoreDiff=${result.scoreDiff.toFixed(2)}`,
@@ -276,6 +280,11 @@ async function main(): Promise<void> {
     avg_score_diff: scoreDiffSum / games,
     model_errors: modelErrors,
     model_url: modelUrl,
+    seed,
+    target,
+    max_rounds: maxRounds,
+    ranks,
+    score_diffs: scoreDiffs,
   };
   console.log(JSON.stringify(payload));
 }

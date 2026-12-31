@@ -193,6 +193,8 @@ function main(): void {
   let top2 = 0;
   let rankSum = 0;
   let scoreDiffSum = 0;
+  const ranks: number[] = [];
+  const scoreDiffs: number[] = [];
 
   for (let gameIndex = 0; gameIndex < games; gameIndex += 1) {
     const trackedSeat = (gameIndex % 4) as Seat;
@@ -201,6 +203,8 @@ function main(): void {
     top2 += result.rank <= 2 ? 1 : 0;
     rankSum += result.rank;
     scoreDiffSum += result.scoreDiff;
+    ranks.push(result.rank);
+    scoreDiffs.push(result.scoreDiff);
     console.error(
       `[baseline] game ${gameIndex + 1}/${games} seat=${trackedSeat} `
       + `rank=${result.rank} scoreDiff=${result.scoreDiff.toFixed(2)}`,
@@ -215,6 +219,11 @@ function main(): void {
     avg_rank: rankSum / games,
     avg_score_diff: scoreDiffSum / games,
     source: 'heuristic',
+    seed,
+    target,
+    max_rounds: maxRounds,
+    ranks,
+    score_diffs: scoreDiffs,
   }));
 }
 
