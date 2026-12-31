@@ -116,28 +116,64 @@ def main() -> None:
     parser.add_argument("--games", type=int, default=40)
     parser.add_argument("--target", type=int, default=5)
     parser.add_argument("--max-rounds", type=int, default=4)
-    parser.add_argument("--seed", type=int, default=150)
+    parser.add_argument(
+        "--seeds",
+        default="150",
+        help="comma separated seeds; results are pooled across all seeds",
+    )
     args = parser.parse_args()
 
-    shared = [
-        "--games", str(args.games),
-        "--target", str(args.target),
-        "--max-rounds", str(args.max_rounds),
-        "--seed", str(args.seed),
-    ]
+    seeds = [int(value) for value in args.seeds.split(",") if value.strip()]
+    if not seeds:
+        raise SystemExit("--seeds must list at least one seed")
 
-    print(f"[compare] running heuristic baseline ({args.games} games)...", flush=True)
-    baseline_payload = run_harness("heuristicBaseline.ts", shared)
-    print(f"[compare] running model benchmark ({args.games} games)...", flush=True)
-    model_payload = run_harness(
-        "benchmark.ts",
-        ["--model-url", args.model_url, *shared],
-    )
+    model_ranks: list[int] = []
+    baseline_ranks: list[int] = []
+    model_score_diffs: list[float] = []
+    baseline_score_diffs: list[float] = []
+    model_errors = 0
 
-    model = summarize(model_payload)
-    baseline = summarize(baseline_payload)
+    for seed in seeds:
+        shared = [
+            "--games", str(args.games),
+            "--target", str(args.target),
+            "--max-rounds", str(args.max_rounds),
+            "--seed", str(seed),
+        ]
 
-    print("\n=== summary ===")
+        print(f"[compare] seed={seed}: heuristic baseline...", flush=True)
+        baseline_payload = run_harness("heuristicBaseline.ts", shared)
+        print(f"[compare] seed={seed}: model benchmark...", flush=True)
+        model_payload = run_harness(
+            "benchmark.ts",
+            ["--model-url", args.model_url, *shared],
+        )
+
+        model_ranks.extend(model_payload["ranks"])
+        baseline_ranks.extend(baseline_payload["ranks"])
+        model_score_diffs.extend(model_payload["score_diffs"])
+        baseline_score_diffs.extend(baseline_payload["score_diffs"])
+        model_errors += int(model_payload.get("model_errors", 0))
+
+    games = len(model_ranks)
+    model = {
+        "games": games,
+        "wins": sum(1 for rank in model_ranks if rank == 1),
+        "win_rate": sum(1 for rank in model_ranks if rank == 1) / games,
+        "top2_rate": sum(1 for rank in model_ranks if rank <= 2) / games,
+        "avg_rank": sum(model_ranks) / games,
+        "avg_score_diff": sum(model_score_diffs) / games,
+    }
+    baseline = {
+        "games": games,
+        "wins": sum(1 for rank in baseline_ranks if rank == 1),
+        "win_rate": sum(1 for rank in baseline_ranks if rank == 1) / games,
+        "top2_rate": sum(1 for rank in baseline_ranks if rank <= 2) / games,
+        "avg_rank": sum(baseline_ranks) / games,
+        "avg_score_diff": sum(baseline_score_diffs) / games,
+    }
+
+    print("\n=== summary (pooled) ===")
     for name, stats in (("model", model), ("baseline", baseline)):
         print(
             f"{name:9s} games={stats['games']} wins={stats['wins']} "
@@ -145,14 +181,12 @@ def main() -> None:
             f"avg_rank={stats['avg_rank']:.3f} "
             f"avg_score_diff={stats['avg_score_diff']:.3f}"
         )
-    if "model_errors" in model_payload:
-        print(f"model_errors={model_payload['model_errors']}")
+    print(f"model_errors={model_errors}")
+    print(f"seeds={seeds} games_per_seed={args.games}")
 
-    model_ranks = model_payload["ranks"]
-    baseline_ranks = baseline_payload["ranks"]
     better = sum(1 for m, b in zip(model_ranks, baseline_ranks) if m < b)
     worse = sum(1 for m, b in zip(model_ranks, baseline_ranks) if m > b)
-    tie = len(model_ranks) - better - worse
+    tie = games - better - worse
     n, k, p_value = sign_test(better, worse)
 
     print("\n=== paired ranks (lower is better) ===")
@@ -166,27 +200,12 @@ def main() -> None:
     )
     print(f"bootstrap 95% CI: [{low:+.3f}, {high:+.3f}]")
 
-    rank_delta = sum(b - m for m, b in zip(model_ranks, baseline_ranks)) / len(model_ranks)
+    rank_delta = sum(b - m for m, b in zip(model_ranks, baseline_ranks)) / games
     score_delta = sum(
-        m - b
-        for m, b in zip(model_payload["score_diffs"], baseline_payload["score_diffs"])
-    ) / len(model_ranks)
+        m - b for m, b in zip(model_score_diffs, baseline_score_diffs)
+    ) / games
     print(f"\navg rank delta (baseline - model) = {rank_delta:+.3f} (positive favours the model)")
     print(f"avg score delta (model - baseline) = {score_delta:+.3f}")
-
-    print("\n=== per game ===")
-    print("game  model_rank  baseline_rank  model_diff  baseline_diff")
-    for index, (m, b, md, bd) in enumerate(
-        zip(
-            model_ranks,
-            baseline_ranks,
-            model_payload["score_diffs"],
-            baseline_payload["score_diffs"],
-        ),
-        start=1,
-    ):
-        mark = " " if m == b else ("+" if m < b else "-")
-        print(f"{index:4d}  {m:10d}  {b:13d}  {md:10.2f}  {bd:13.2f}  {mark}")
 
 
 if __name__ == "__main__":
