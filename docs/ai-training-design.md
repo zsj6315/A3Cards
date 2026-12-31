@@ -1138,20 +1138,20 @@ python -m training.a3_ai.evaluate --checkpoint <run>/best.pt --config <run>/conf
 `AiPlayer`”放在同一张桌子上对打（`training/bridge/heuristicBaseline.ts` 生成对照组，
 `training/scripts/compare_strength.py` 做配对统计）。
 
-累计 800 局：
+累计 800 局（150/777/11-55 三批并集）：
 
 ```text
                               model    baseline   delta
 win_rate                    0.2587       0.3200   -0.0612
-（4 人局随机水平 = 0.2500）
+（全启发式基线实测水平；2v2 计分下同队可并列第一，"随机水平 0.25"不成立）
 
 配对名次：模型胜 216 / 平 321 / 基线胜 263
 符号检验：n=479, k=216, 双尾 p=0.0355
-Bootstrap 95% CI（胜率差）：[-0.1062, -0.0175]
+配对 Bootstrap 95% CI（胜率差）：[-0.0988, -0.0225]
 ```
 
-结论：**置信区间不含 0，模型显著弱于启发式基线**；模型的胜率 0.2587 基本贴着
-4 人局的随机水平 0.25。
+结论：**置信区间不含 0，模型显著弱于启发式基线**。这里的对照组是**全启发式
+基线的实测胜率 0.32**，不是理论随机水平。
 
 分批结果也说明单批结论不可靠：
 
@@ -1161,6 +1161,9 @@ seed 777, 160 局   model 0.250 / baseline 0.300
 seeds 11-55, 600 局 model 0.250 / baseline 0.330
 ```
 
+> 口径说明：早期文档里的 `[-0.1062, -0.0175]` 是**非配对** bootstrap，
+> 与本节的**配对**区间口径不一致，已作废；当前以 `[-0.0988, -0.0225]` 为准。
+
 原因分析：
 
 1. **策略目标就是启发式本身**。`training/bridge/selfplay.ts` 导出的是启发式选择的
@@ -1169,34 +1172,35 @@ seeds 11-55, 600 局 model 0.250 / baseline 0.330
 2. **训练规模不足**。200 步、4000 条样本、`d_model=192/4 层`，还没训练到收敛。
 3. **推理延迟曾经不可接受**。合法动作数直接决定耗时。把 `collate` 向量化之后
    （原先每个动作一次 torch 标量赋值，167,960 个动作要 13.2 秒），
-   模型推理本身只要 ~212ms、峰值显存 136MB：
+   单个决策的总耗时（特征构造 + 分块前向 + softmax）：
 
    ```text
    actions      p50        p95     peak_gpu_mb
-         4     9.4ms     16.7ms           30.9
-       256    10.4ms     17.9ms           32.0
-     1024    12.6ms     23.4ms           36.7
-     16796    28.3ms     56.9ms           60.7
-    167960   211.6ms    393.7ms          135.9
+         4     4.9ms      6.6ms           30.9
+       256     4.7ms      6.6ms           32.0
+      1024     8.4ms     10.5ms           36.7
+     16796    28.8ms     33.5ms           60.7
+    167960   223.6ms    237.3ms          135.9
    ```
 
-   但端到端 HTTP 仍有 3.8 秒，瓶颈已经**不在模型**，而在传输：
-   请求 JSON 31.87 MiB（每个动作带 25 维特征），响应 policy 3.69 MiB。
+   但端到端 HTTP 仍有 2.3 秒，瓶颈已经**不在模型**，而在传输：
+   请求 JSON 25.30 MiB（每个动作带 25 维特征），响应 policy 3.69 MiB。
    贡牌阶段耗时分解：
 
    ```text
-   client json.loads       =  593 ms
-   server observation parse = 961 ms
-   server collate          = 790 ms
-   model forward chunked   = 534 ms
-   response json encode    = 126 ms
-   HTTP 传输开销            = 2520 ms
-   -----------------------------------
-   HTTP 往返合计            = 3843 ms
+   client json.loads       =  614 ms   ← 客户端，发生在请求之前
+   --- 以下都在 HTTP 往返之内 ---
+   server observation parse =  901 ms
+   server collate          =  335 ms
+   model forward chunked   =  423 ms
+   response json encode    =  113 ms
+   HTTP 传输开销            =  493 ms
+   ------------------------------------
+   HTTP 往返合计            = 2264 ms
    ```
 
    要接入实时对局，还得按这个顺序继续优化：
-   ① 客户端只传动作类型+牌 id，动作特征在 Python 侧算（砍掉大部分 31.87 MiB）；
+   ① 客户端只传动作类型+牌 id，动作特征在 Python 侧算（砍掉大部分 25.30 MiB）；
    ② 响应只回 top-k 动作而不是完整 policy；
    ③ 根本上限制贡牌阶段的合法动作枚举。
 
@@ -1216,9 +1220,21 @@ python training/scripts/serve_model.py \
 
 python training/scripts/compare_strength.py \
     --model-url http://127.0.0.1:8777/predict \
-    --games 120 --target 5 --max-rounds 4 --seeds 11,22,33,44,55
+    --games 40 --target 5 --max-rounds 4 --seeds 150 \
+    --out training/strength/seed150.json
 
-python training/scripts/summarize_strength_runs.py
+python training/scripts/compare_strength.py \
+    --model-url http://127.0.0.1:8777/predict \
+    --games 160 --target 5 --max-rounds 4 --seeds 777 \
+    --out training/strength/seed777.json
+
+python training/scripts/compare_strength.py \
+    --model-url http://127.0.0.1:8777/predict \
+    --games 120 --target 5 --max-rounds 4 --seeds 11,22,33,44,55 \
+    --out training/strength/seeds11-55.json
+
+python training/scripts/summarize_strength_runs.py \
+    --runs training/strength/seed150.json training/strength/seed777.json training/strength/seeds11-55.json
 ```
 
 注意：`policy_top1` 只表示与启发式 one-hot 目标的一致率，不代表强度；

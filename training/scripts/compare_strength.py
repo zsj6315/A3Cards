@@ -5,11 +5,15 @@ in each run shares the same deck and the same seat under test:
 
     python training/scripts/compare_strength.py \
         --model-url http://127.0.0.1:8777/predict \
-        --games 40 --target 5 --max-rounds 4 --seed 150
+        --games 40 --target 5 --max-rounds 4 --seeds 150 \
+        --out training/strength/seed150.json
+
+``--out`` writes the per-game ranks so several runs can be pooled later with
+``summarize_strength_runs.py``.
 
 The model harness needs a running model server; start one with:
 
-    python -m training.scripts.serve_model \
+    python training/scripts/serve_model.py \
         --checkpoint training/runs/<run>/best.pt --port 8777
 """
 
@@ -17,14 +21,23 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
-import random
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from training.a3_ai.strength_stats import (
+    paired_bootstrap_ci,
+    paired_rank_summary,
+    sign_test,
+)
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+RESULT_KIND = "a3-strength-run"
+RESULT_VERSION = 1
 
 
 def tsx_prefix() -> list[str]:
@@ -79,35 +92,43 @@ def summarize(payload: dict) -> dict:
     }
 
 
-def sign_test(better: int, worse: int) -> tuple[int, int, float]:
-    n = better + worse
-    if n == 0:
-        return 0, 0, 1.0
-    k = min(better, worse)
-    tail = sum(math.comb(n, i) for i in range(0, k + 1))
-    return n, k, min(1.0, 2 * tail / (2 ** n))
-
-
-def bootstrap_ci(
+def write_result(
+    path: Path,
+    *,
+    seeds: list[int],
+    games_per_seed: int,
+    target: int,
+    max_rounds: int,
+    model_url: str,
     model_ranks: list[int],
     baseline_ranks: list[int],
-    iterations: int = 20000,
-) -> tuple[float, float]:
-    rng = random.Random(12345)
-    n = len(model_ranks)
-    model_wins = [1 if rank == 1 else 0 for rank in model_ranks]
-    baseline_wins = [1 if rank == 1 else 0 for rank in baseline_ranks]
-    diffs: list[float] = []
-    for _ in range(iterations):
-        sample_model = 0
-        sample_baseline = 0
-        for _ in range(n):
-            index = rng.randrange(n)
-            sample_model += model_wins[index]
-            sample_baseline += baseline_wins[index]
-        diffs.append(sample_model / n - sample_baseline / n)
-    diffs.sort()
-    return diffs[int(0.025 * iterations)], diffs[int(0.975 * iterations)]
+    model_score_diffs: list[float],
+    baseline_score_diffs: list[float],
+    model_errors: int,
+) -> None:
+    """Persist the per-game outcome so the pool can be rebuilt later."""
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "kind": RESULT_KIND,
+        "version": RESULT_VERSION,
+        "seeds": seeds,
+        "games_per_seed": games_per_seed,
+        "target": target,
+        "max_rounds": max_rounds,
+        "model_url": model_url,
+        "model_errors": model_errors,
+        "model": {
+            "ranks": model_ranks,
+            "score_diffs": model_score_diffs,
+        },
+        "baseline": {
+            "ranks": baseline_ranks,
+            "score_diffs": baseline_score_diffs,
+        },
+    }
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"[compare] wrote {path}")
 
 
 def main() -> None:
@@ -120,6 +141,10 @@ def main() -> None:
         "--seeds",
         default="150",
         help="comma separated seeds; results are pooled across all seeds",
+    )
+    parser.add_argument(
+        "--out",
+        help="write the per-game result as JSON so it can be pooled later",
     )
     args = parser.parse_args()
 
@@ -156,22 +181,8 @@ def main() -> None:
         model_errors += int(model_payload.get("model_errors", 0))
 
     games = len(model_ranks)
-    model = {
-        "games": games,
-        "wins": sum(1 for rank in model_ranks if rank == 1),
-        "win_rate": sum(1 for rank in model_ranks if rank == 1) / games,
-        "top2_rate": sum(1 for rank in model_ranks if rank <= 2) / games,
-        "avg_rank": sum(model_ranks) / games,
-        "avg_score_diff": sum(model_score_diffs) / games,
-    }
-    baseline = {
-        "games": games,
-        "wins": sum(1 for rank in baseline_ranks if rank == 1),
-        "win_rate": sum(1 for rank in baseline_ranks if rank == 1) / games,
-        "top2_rate": sum(1 for rank in baseline_ranks if rank <= 2) / games,
-        "avg_rank": sum(baseline_ranks) / games,
-        "avg_score_diff": sum(baseline_score_diffs) / games,
-    }
+    model = summarize({"ranks": model_ranks, "score_diffs": model_score_diffs})
+    baseline = summarize({"ranks": baseline_ranks, "score_diffs": baseline_score_diffs})
 
     print("\n=== summary (pooled) ===")
     for name, stats in (("model", model), ("baseline", baseline)):
@@ -184,21 +195,22 @@ def main() -> None:
     print(f"model_errors={model_errors}")
     print(f"seeds={seeds} games_per_seed={args.games}")
 
-    better = sum(1 for m, b in zip(model_ranks, baseline_ranks) if m < b)
-    worse = sum(1 for m, b in zip(model_ranks, baseline_ranks) if m > b)
-    tie = games - better - worse
+    outcome = paired_rank_summary(model_ranks, baseline_ranks)
+    better = outcome["better"]
+    worse = outcome["worse"]
+    tie = outcome["tie"]
     n, k, p_value = sign_test(better, worse)
 
     print("\n=== paired ranks (lower is better) ===")
     print(f"model better {better} / tie {tie} / baseline better {worse}")
     print(f"sign test: n={n} k={k} two-sided p={p_value:.4f}")
 
-    low, high = bootstrap_ci(model_ranks, baseline_ranks)
+    low, high = paired_bootstrap_ci(model_ranks, baseline_ranks)
     print(
         f"\nwin_rate delta (model - baseline) = "
         f"{model['win_rate'] - baseline['win_rate']:+.3f}"
     )
-    print(f"bootstrap 95% CI: [{low:+.3f}, {high:+.3f}]")
+    print(f"paired bootstrap 95% CI: [{low:+.3f}, {high:+.3f}]")
 
     rank_delta = sum(b - m for m, b in zip(model_ranks, baseline_ranks)) / games
     score_delta = sum(
@@ -206,6 +218,21 @@ def main() -> None:
     ) / games
     print(f"\navg rank delta (baseline - model) = {rank_delta:+.3f} (positive favours the model)")
     print(f"avg score delta (model - baseline) = {score_delta:+.3f}")
+
+    if args.out:
+        write_result(
+            Path(args.out),
+            seeds=seeds,
+            games_per_seed=args.games,
+            target=args.target,
+            max_rounds=args.max_rounds,
+            model_url=args.model_url,
+            model_ranks=model_ranks,
+            baseline_ranks=baseline_ranks,
+            model_score_diffs=model_score_diffs,
+            baseline_score_diffs=baseline_score_diffs,
+            model_errors=model_errors,
+        )
 
 
 if __name__ == "__main__":

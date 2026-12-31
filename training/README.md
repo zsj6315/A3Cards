@@ -517,64 +517,89 @@ python -m training.a3_ai.evaluate \
 python -m training.scripts.serve_model \
   --checkpoint training/runs/a3-ai-first-20261231-193111/best.pt --port 8777
 
-# 2. 配对对比（多种子会池化统计）
+# 2. 配对对比（多种子会池化统计），--out 落盘每局结果以便事后汇总
 python training/scripts/compare_strength.py \
   --model-url http://127.0.0.1:8777/predict \
-  --games 120 --target 5 --max-rounds 4 --seeds 11,22,33,44,55
+  --games 40 --target 5 --max-rounds 4 --seeds 150 \
+  --out training/strength/seed150.json
+
+python training/scripts/compare_strength.py \
+  --model-url http://127.0.0.1:8777/predict \
+  --games 160 --target 5 --max-rounds 4 --seeds 777 \
+  --out training/strength/seed777.json
+
+python training/scripts/compare_strength.py \
+  --model-url http://127.0.0.1:8777/predict \
+  --games 120 --target 5 --max-rounds 4 --seeds 11,22,33,44,55 \
+  --out training/strength/seeds11-55.json
+
+# 3. 汇总三批结果（配对统计）
+python training/scripts/summarize_strength_runs.py \
+  --runs training/strength/seed150.json training/strength/seed777.json training/strength/seeds11-55.json
 ```
 
-累计 800 局的结论：
+累计 800 局（150/777/11-55 三批并集）的结论：
 
 ```text
 model    win_rate=0.2587
-baseline win_rate=0.3200     （4 人局随机水平 = 0.25）
-符号检验 p=0.0355，Bootstrap 95% CI = [-0.1062, -0.0175]
+baseline win_rate=0.3200     （全启发式基线实测水平，不是“随机水平”）
+配对名次：模型胜 216 / 平 321 / 基线胜 263
+符号检验 n=479 k=216 双尾 p=0.0355
+配对 Bootstrap 95% CI（胜率差）= [-0.0988, -0.0225]
 ```
 
-**置信区间不含 0：当前 checkpoint 显著弱于线上已在用的启发式 `AiPlayer`**，
-胜率基本贴着随机水平。原因：策略目标就是启发式的 one-hot，模型只是在拟合它，
-本身没有超越启发式的信号。
+**置信区间不含 0：当前 checkpoint 显著弱于线上已在用的启发式 `AiPlayer`**。
+原因：策略目标就是启发式的 one-hot，模型只是在拟合它，本身没有超越启发式的信号。
+
+> 口径说明：2v2 团队计分下同队可以并列第一，“4 人局随机水平 = 0.25”不成立；
+> 这里比较的是**全启发式基线的实测胜率**，不是理论随机水平。
+> 置信区间为**配对** bootstrap（同一局内模型与基线对比），不可与非配对区间混用。
 
 所以现在**不要**用这个 checkpoint 替换游戏里的 `AiPlayer`。
 
 ### 推理延迟（RTX 4060，分块打分 + 向量化 collate 后）
 
+每个决策的总耗时 = 特征构造 + 分块前向 + softmax：
+
 ```text
 actions      p50        p95     peak_gpu_mb
-      4     9.4ms     16.7ms           30.9
-     16     8.6ms     17.4ms           30.9
-     64     9.8ms     17.3ms           30.9
-    256    10.4ms     17.9ms           32.0
-   1024    12.6ms     23.4ms           36.7
-  16796    28.3ms     56.9ms           60.7
- 167960   211.6ms    393.7ms          135.9
+      4     4.9ms      6.6ms           30.9
+     16     4.5ms      6.5ms           30.9
+     64     4.6ms      6.2ms           30.9
+    256     4.7ms      6.6ms           32.0
+   1024     8.4ms     10.5ms           36.7
+  16796    28.8ms     33.5ms           60.7
+ 167960   223.6ms    237.3ms          135.9
 ```
 
 `return`（贡牌）阶段的合法动作是组合爆炸的，最大实测 167,960 个。
-模型推理本身只要 ~212ms、峰值显存 136MB；真正的开销是**传输**：
-请求 JSON 有 31.87 MiB（每个动作带 25 维特征），响应 policy 3.69 MiB。
+其中模型前向只占 423ms、特征构造 335ms，**真正的开销是传输**：
+请求 JSON 有 25.30 MiB（每个动作带 25 维特征），响应 policy 3.69 MiB。
 
 贡牌阶段耗时分解（`profile_tribute_latency.py`，167,960 动作）：
 
 ```text
-client json.loads      =  593 ms
-server observation parse = 961 ms
-server collate          = 790 ms
-model forward chunked   = 534 ms
-response json encode    = 126 ms
-HTTP 传输开销           = 2520 ms
+client json.loads       =  614 ms   ← 客户端，发生在请求之前
+--- 以下都在 HTTP 往返之内 ---
+server observation parse =  901 ms
+server collate          =  335 ms
+model forward chunked   =  423 ms
+response json encode    =  113 ms
+HTTP 传输开销            =  493 ms
 ------------------------------------
-HTTP 往返合计           = 3843 ms
+HTTP 往返合计            = 2264 ms
 ```
 
 进一步提速的顺序：① 让客户端只传动作类型+牌 id，特征在 Python 侧算（能砍掉大部分
-31.87 MiB）；② 响应只回 top-k 动作而不是完整 policy；③ 根本上限制贡牌阶段的合法动作枚举。
+25.30 MiB）；② 响应只回 top-k 动作而不是完整 policy；③ 根本上限制贡牌阶段的合法动作枚举。
 
 辅助脚本：
 
 ```bash
 # 推理延迟与峰值显存
-python training/scripts/measure_latency.py --checkpoint <run>/best.pt
+python training/scripts/measure_latency.py \
+  --checkpoint <run>/best.pt \
+  --action-counts 4,16,64,256,1024,16796,167960
 
 # 贡牌阶段耗时分解
 python training/scripts/profile_tribute_latency.py --checkpoint <run>/best.pt
@@ -585,8 +610,8 @@ python training/scripts/inspect_action_counts.py --max-actions 256
 # 用数据里最大的观测压测模型服务
 python training/scripts/stress_model_server.py --url http://127.0.0.1:8777/predict
 
-# 汇总多次强度对比
-python training/scripts/summarize_strength_runs.py
+# 汇总多次强度对比（读 compare_strength.py --out 写出的结果文件）
+python training/scripts/summarize_strength_runs.py --runs training/strength/*.json
 ```
 
 ### 小内存服务器 / OOM

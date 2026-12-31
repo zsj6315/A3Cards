@@ -96,6 +96,15 @@ class CollateParityTest(unittest.TestCase):
                     f"{key} differs from the element-wise construction",
                 )
 
+    def test_action_tensor_dtypes(self) -> None:
+        """torch.equal ignores dtypes, so the contract needs its own check."""
+
+        batch = collate([make_observation(6, 11)])
+        self.assertEqual(batch.action_type.dtype, torch.int64)
+        self.assertEqual(batch.action_feats.dtype, torch.float32)
+        self.assertEqual(batch.action_card_mask.dtype, torch.float32)
+        self.assertEqual(batch.action_mask.dtype, torch.bool)
+
     def test_duplicate_card_ids_collapse_to_one(self) -> None:
         observation = Observation(
             global_feats=np.zeros(48, dtype=np.float32),

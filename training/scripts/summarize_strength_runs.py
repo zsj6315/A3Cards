@@ -1,93 +1,154 @@
-"""Aggregate every completed model-vs-heuristic run into one verdict."""
+"""Pool several strength-comparison runs into one verdict.
+
+The runs must be produced by ``compare_strength.py --out <file>``; every
+per-game rank is kept so the pooled statistics stay *paired* (same seed, same
+seat, same deck for both sides).
+
+Usage:
+    python training/scripts/summarize_strength_runs.py \
+        --runs training/strength/seed150.json training/strength/seed777.json
+"""
 
 from __future__ import annotations
 
-import math
+import argparse
+import json
+import sys
+from pathlib import Path
 
-# (label, games, model_wins, baseline_wins, model_better, tie, baseline_better)
-RUNS = [
-    ("seed 150, 40 games", 40, 17, 10, 14, 19, 7),
-    ("seed 777, 160 games", 160, 40, 48, 42, 68, 50),
-    ("seeds 11-55, 600 games", 600, 150, 198, 160, 234, 206),
-]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from training.a3_ai.strength_stats import (
+    paired_bootstrap_ci,
+    paired_rank_summary,
+    sign_test,
+)
 
-def sign_test(better: int, worse: int) -> tuple[int, int, float]:
-    n = better + worse
-    if n == 0:
-        return 0, 0, 1.0
-    k = min(better, worse)
-    tail = sum(math.comb(n, i) for i in range(0, k + 1))
-    return n, k, min(1.0, 2 * tail / (2 ** n))
+RESULT_KIND = "a3-strength-run"
 
 
-def bootstrap_ci(
-    model_wins: int,
-    baseline_wins: int,
-    games: int,
-    iterations: int = 50000,
-) -> tuple[float, float]:
-    import random
-
-    rng = random.Random(20261231)
-    diffs: list[float] = []
-    for _ in range(iterations):
-        model = sum(1 for _ in range(games) if rng.random() < model_wins / games)
-        baseline = sum(
-            1 for _ in range(games) if rng.random() < baseline_wins / games
+def load_run(path: Path) -> dict:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("kind") != RESULT_KIND:
+        raise SystemExit(
+            f"{path}: not a strength result file "
+            f"(kind={payload.get('kind')!r}, expected {RESULT_KIND!r})"
         )
-        diffs.append((model - baseline) / games)
-    diffs.sort()
-    return diffs[int(0.025 * iterations)], diffs[int(0.975 * iterations)]
+    for side in ("model", "baseline"):
+        if side not in payload:
+            raise SystemExit(f"{path}: missing '{side}' results")
+    return payload
 
 
-print("=== per run ===")
-for label, games, mw, bw, better, tie, worse in RUNS:
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Pool strength-comparison runs into one verdict"
+    )
+    parser.add_argument(
+        "--runs",
+        nargs="+",
+        required=True,
+        help="result files written by compare_strength.py --out",
+    )
+    parser.add_argument(
+        "--runs-dir",
+        help="directory of *.json result files to pool (used with --runs)",
+    )
+    args = parser.parse_args()
+
+    paths = [Path(value) for value in args.runs]
+    if args.runs_dir:
+        paths.extend(sorted(Path(args.runs_dir).glob("*.json")))
+    paths = sorted({path.resolve() for path in paths})
+    if not paths:
+        raise SystemExit("no strength result files to summarise")
+
+    model_ranks: list[int] = []
+    baseline_ranks: list[int] = []
+    model_score_diffs: list[float] = []
+    baseline_score_diffs: list[float] = []
+    model_errors = 0
+    seeds: list[int] = []
+    games_per_seed: set[int] = set()
+
+    for path in paths:
+        if not path.exists():
+            raise SystemExit(f"{path}: result file is missing")
+        payload = load_run(path)
+        run_model = payload["model"]["ranks"]
+        run_baseline = payload["baseline"]["ranks"]
+        if len(run_model) != len(run_baseline):
+            raise SystemExit(f"{path}: model and baseline game counts differ")
+        model_ranks.extend(int(rank) for rank in run_model)
+        baseline_ranks.extend(int(rank) for rank in run_baseline)
+        model_score_diffs.extend(
+            float(value) for value in payload["model"]["score_diffs"]
+        )
+        baseline_score_diffs.extend(
+            float(value) for value in payload["baseline"]["score_diffs"]
+        )
+        model_errors += int(payload.get("model_errors", 0))
+        seeds.extend(int(seed) for seed in payload.get("seeds", []))
+        if "games_per_seed" in payload:
+            games_per_seed.add(int(payload["games_per_seed"]))
+
+    games = len(model_ranks)
+    if games == 0:
+        raise SystemExit("the selected result files contain no games")
+
+    model_wins = sum(1 for rank in model_ranks if rank == 1)
+    baseline_wins = sum(1 for rank in baseline_ranks if rank == 1)
+
+    print("=== inputs ===")
+    for path in paths:
+        print(f"  {path}")
+    print(f"seeds={sorted(set(seeds))} games_per_seed={sorted(games_per_seed)}")
+
+    print("\n=== summary (pooled) ===")
     print(
-        f"{label:24s} model_win_rate={mw / games:.3f} "
-        f"baseline_win_rate={bw / games:.3f} "
-        f"delta={(mw - bw) / games:+.3f}"
+        f"model    games={games} wins={model_wins} "
+        f"win_rate={model_wins / games:.3f} "
+        f"top2_rate={sum(1 for r in model_ranks if r <= 2) / games:.3f} "
+        f"avg_rank={sum(model_ranks) / games:.3f} "
+        f"avg_score_diff={sum(model_score_diffs) / games:.3f}"
     )
-
-total_games = sum(run[1] for run in RUNS)
-total_model_wins = sum(run[2] for run in RUNS)
-total_baseline_wins = sum(run[3] for run in RUNS)
-total_better = sum(run[4] for run in RUNS)
-total_tie = sum(run[5] for run in RUNS)
-total_worse = sum(run[6] for run in RUNS)
-
-print("\n=== pooled ===")
-print(f"games={total_games}")
-print(
-    f"model win_rate={total_model_wins / total_games:.4f} "
-    f"({total_model_wins}/{total_games})"
-)
-print(
-    f"baseline win_rate={total_baseline_wins / total_games:.4f} "
-    f"({total_baseline_wins}/{total_games})"
-)
-print(f"chance level for a 4-player game = {0.25:.4f}")
-print(
-    f"win_rate delta (model - baseline) = "
-    f"{(total_model_wins - total_baseline_wins) / total_games:+.4f}"
-)
-
-n, k, p_value = sign_test(total_better, total_worse)
-print(
-    f"\npaired ranks: model better {total_better} / tie {total_tie} / "
-    f"baseline better {total_worse}"
-)
-print(f"sign test: n={n} k={k} two-sided p={p_value:.6f}")
-
-low, high = bootstrap_ci(total_model_wins, total_baseline_wins, total_games)
-print(f"bootstrap 95% CI on win_rate delta: [{low:+.4f}, {high:+.4f}]")
-print(
-    "verdict: "
-    + (
-        "model is WEAKER than the heuristic baseline (CI excludes 0)"
-        if high < 0
-        else "model is STRONGER than the heuristic baseline (CI excludes 0)"
-        if low > 0
-        else "no significant difference"
+    print(
+        f"baseline games={games} wins={baseline_wins} "
+        f"win_rate={baseline_wins / games:.3f} "
+        f"top2_rate={sum(1 for r in baseline_ranks if r <= 2) / games:.3f} "
+        f"avg_rank={sum(baseline_ranks) / games:.3f} "
+        f"avg_score_diff={sum(baseline_score_diffs) / games:.3f}"
     )
-)
+    print(f"model_errors={model_errors}")
+
+    outcome = paired_rank_summary(model_ranks, baseline_ranks)
+    better, worse, tie = outcome["better"], outcome["worse"], outcome["tie"]
+    n, k, p_value = sign_test(better, worse)
+
+    print("\n=== paired ranks (lower is better) ===")
+    print(f"model better {better} / tie {tie} / baseline better {worse}")
+    print(f"sign test: n={n} k={k} two-sided p={p_value:.4f}")
+
+    low, high = paired_bootstrap_ci(model_ranks, baseline_ranks)
+    delta = (model_wins - baseline_wins) / games
+    print(f"\nwin_rate delta (model - baseline) = {delta:+.4f}")
+    print(f"paired bootstrap 95% CI: [{low:+.4f}, {high:+.4f}]")
+
+    rank_delta = sum(b - m for m, b in zip(model_ranks, baseline_ranks)) / games
+    score_delta = sum(
+        m - b for m, b in zip(model_score_diffs, baseline_score_diffs)
+    ) / games
+    print(f"avg rank delta (baseline - model) = {rank_delta:+.3f}")
+    print(f"avg score delta (model - baseline) = {score_delta:+.3f}")
+
+    if high < 0:
+        verdict = "model is WEAKER than the heuristic baseline (CI excludes 0)"
+    elif low > 0:
+        verdict = "model is STRONGER than the heuristic baseline (CI excludes 0)"
+    else:
+        verdict = "no significant difference (CI includes 0)"
+    print(f"\nverdict: {verdict}")
+
+
+if __name__ == "__main__":
+    main()

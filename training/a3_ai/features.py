@@ -123,21 +123,22 @@ def collate(
     player_feats = torch.zeros(
         batch_size, 4, PLAYER_FEAT_DIM, dtype=torch.float32
     )
-    action_type = torch.zeros(batch_size, max_actions, dtype=torch.long)
     action_card_mask = torch.zeros(
         batch_size, max_actions, len(CARD_IDS), dtype=torch.float32
     )
-    action_feats = torch.zeros(
-        batch_size, max_actions, ACTION_FEAT_DIM, dtype=torch.float32
-    )
-    action_mask = torch.zeros(batch_size, max_actions, dtype=torch.bool)
-
     # The tribute phase can produce six-figure legal-action counts, so the
-    # per-action loop below is fully vectorised: assigning one torch scalar at
-    # a time cost ~13s for a 167,960-action observation.
-    card_rows: list[int] = []
-    card_columns: list[int] = []
-    card_indices: list[int] = []
+    # per-action work below is fully vectorised: assigning one torch scalar at
+    # a time cost ~13s for a 167,960-action observation. The action tensors are
+    # built in numpy first so each row is written once instead of being copied
+    # into a pre-allocated torch buffer.
+    action_type_np = np.zeros((batch_size, max_actions), dtype=np.int64)
+    action_feats_np = np.zeros(
+        (batch_size, max_actions, ACTION_FEAT_DIM), dtype=np.float32
+    )
+    action_mask_np = np.zeros((batch_size, max_actions), dtype=bool)
+    card_rows: list[np.ndarray] = []
+    card_columns: list[np.ndarray] = []
+    card_indices: list[np.ndarray] = []
 
     for row, observation in enumerate(observations):
         actions = observation.actions
@@ -147,34 +148,46 @@ def collate(
         card_feats[row] = torch.from_numpy(observation.card_feats)
         player_feats[row] = torch.from_numpy(observation.player_feats)
 
-        action_type[row, :count] = torch.tensor(
-            [int(action.type) for action in actions], dtype=torch.long
+        action_type_np[row, :count] = [int(action.type) for action in actions]
+        action_feats_np[row, :count] = np.array(
+            [np.asarray(action.feats, dtype=np.float32) for action in actions],
+            dtype=np.float32,
         )
-        if count:
-            action_feats[row, :count] = torch.from_numpy(
-                np.stack(
-                    [
-                        np.asarray(action.feats, dtype=np.float32)
-                        for action in actions
-                    ],
-                    axis=0,
-                )
-            )
-        action_mask[row, :count] = torch.tensor(
-            [bool(action.legal) for action in actions], dtype=torch.bool
-        )
+        action_mask_np[row, :count] = [bool(action.legal) for action in actions]
 
-        for column, action in enumerate(actions):
-            for card_id in action.card_ids:
-                card_rows.append(row)
-                card_columns.append(column)
-                card_indices.append(CARD_TO_INDEX[card_id])
+        # Card references are collected into typed arrays: growing Python
+        # lists of ints cost ~9MB of transient objects at A=167,960.
+        counts = np.fromiter(
+            (len(action.card_ids) for action in actions),
+            dtype=np.int64,
+            count=count,
+        )
+        total = int(counts.sum())
+        if total == 0:
+            continue
+        card_indices.append(
+            np.fromiter(
+                (
+                    CARD_TO_INDEX[card_id]
+                    for action in actions
+                    for card_id in action.card_ids
+                ),
+                dtype=np.int64,
+                count=total,
+            )
+        )
+        card_columns.append(np.repeat(np.arange(count, dtype=np.int64), counts))
+        card_rows.append(np.full(total, row, dtype=np.int64))
+
+    action_type = torch.from_numpy(action_type_np)
+    action_feats = torch.from_numpy(action_feats_np)
+    action_mask = torch.from_numpy(action_mask_np)
 
     if card_rows:
         action_card_mask[
-            torch.tensor(card_rows, dtype=torch.long),
-            torch.tensor(card_columns, dtype=torch.long),
-            torch.tensor(card_indices, dtype=torch.long),
+            torch.from_numpy(np.concatenate(card_rows)),
+            torch.from_numpy(np.concatenate(card_columns)),
+            torch.from_numpy(np.concatenate(card_indices)),
         ] = 1.0
 
     if not bool(action_mask.any(dim=1).all()):

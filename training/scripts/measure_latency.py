@@ -67,22 +67,22 @@ def main() -> None:
     print(f"checkpoint={args.checkpoint} step={checkpoint.get('step')} device={device}")
     print(f"action_chunk_size={args.action_chunk_size}")
     print("actions  latency_ms(p50)  latency_ms(p95)  peak_gpu_mb")
+    print("  (per-decision cost: featurise + chunked forward + softmax)")
 
     for action_count in action_counts:
         observation = make_observation(action_count)
         durations: list[float] = []
-        start = time.perf_counter()
         if device.type == "cuda":
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
         with torch.no_grad():
             for index in range(args.iterations + 5):
+                # The timer has to be restarted for every iteration: keeping a
+                # single start marker makes the collected values cumulative
+                # running averages, so the reported median is roughly half the
+                # real per-decision latency.
+                start = time.perf_counter()
                 batch = collate([observation], device=device)
-                if index == 5:
-                    if device.type == "cuda":
-                        torch.cuda.synchronize()
-                    durations = []
-                    start = time.perf_counter()
                 output = model.forward_chunked(
                     batch.global_feats,
                     batch.card_feats,
@@ -97,7 +97,7 @@ def main() -> None:
                 if device.type == "cuda":
                     torch.cuda.synchronize()
                 if index >= 5:
-                    durations.append((time.perf_counter() - start) * 1000 / args.iterations)
+                    durations.append((time.perf_counter() - start) * 1000)
         p50 = statistics.median(durations)
         p95 = sorted(durations)[int(0.95 * len(durations)) - 1]
         peak_mb = (
