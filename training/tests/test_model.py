@@ -143,6 +143,61 @@ class ModelSmokeTest(unittest.TestCase):
         self.assertEqual(batch.action_feats.shape, (1, 2, ACTION_FEAT_DIM))
         self.assertEqual(batch.card_feats.shape, (1, 52, CARD_FEAT_DIM))
 
+    def test_chunked_scoring_matches_single_shot(self) -> None:
+        model = A3PolicyValueNet(self.config)
+        model.eval()
+        batch = random_batch(batch_size=2, actions=37, hand_owner=True)
+
+        with torch.no_grad():
+            full = model(
+                batch.global_feats,
+                batch.card_feats,
+                batch.player_feats,
+                batch.action_type,
+                batch.action_card_mask,
+                batch.action_feats,
+                batch.phase,
+            )
+            chunked = model.forward_chunked(
+                batch.global_feats,
+                batch.card_feats,
+                batch.player_feats,
+                batch.action_type,
+                batch.action_card_mask,
+                batch.action_feats,
+                batch.phase,
+                action_chunk_size=8,
+            )
+
+        self.assertTrue(torch.allclose(full.logits, chunked.logits, atol=1e-5))
+        self.assertTrue(
+            torch.allclose(full.value_team, chunked.value_team, atol=1e-5)
+        )
+        self.assertTrue(
+            torch.allclose(full.rank_logits, chunked.rank_logits, atol=1e-5)
+        )
+
+    def test_chunked_scoring_handles_large_action_counts(self) -> None:
+        model = A3PolicyValueNet(self.config)
+        model.eval()
+        batch = random_batch(batch_size=1, actions=600, hand_owner=True)
+
+        with torch.no_grad():
+            output = model.forward_chunked(
+                batch.global_feats,
+                batch.card_feats,
+                batch.player_feats,
+                batch.action_type,
+                batch.action_card_mask,
+                batch.action_feats,
+                batch.phase,
+                action_chunk_size=64,
+            )
+
+        self.assertEqual(output.logits.shape, (1, 600))
+        probs = masked_softmax(output.logits, batch.action_mask)
+        self.assertTrue(torch.allclose(probs.sum(dim=-1), torch.ones(1), atol=1e-5))
+
 
 if __name__ == "__main__":
     unittest.main()

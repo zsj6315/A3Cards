@@ -171,17 +171,14 @@ class A3PolicyValueNet(nn.Module):
             nn.Linear(cfg.d_model, 52 * 4) if cfg.hand_owner_head else None
         )
 
-    def forward(
+    def _encode_state(
         self,
         global_feats: torch.Tensor,
         card_feats: torch.Tensor,
         player_feats: torch.Tensor,
-        action_type: torch.Tensor,
-        action_card_mask: torch.Tensor,
-        action_feats: torch.Tensor,
-        phase: Phase | int | torch.Tensor,
-    ) -> ModelOutput:
-        phase_value = _phase_value(phase)
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Encode the board state and return (state, card_tokens)."""
+
         batch_size = global_feats.size(0)
 
         # State trunk: [CLS] + global + 52 cards + 4 players.
@@ -198,6 +195,18 @@ class A3PolicyValueNet(nn.Module):
         card_state = encoded[:, 2:54].mean(dim=1)
         player_state = encoded[:, 54:58].mean(dim=1)
         state = self.state_norm(cls_state + global_state + card_state + player_state)
+        return state, card_tokens
+
+    def _score_actions(
+        self,
+        state: torch.Tensor,
+        card_tokens: torch.Tensor,
+        action_type: torch.Tensor,
+        action_card_mask: torch.Tensor,
+        action_feats: torch.Tensor,
+        phase_value: Phase,
+    ) -> torch.Tensor:
+        """Score the given actions against the encoded state."""
 
         # Action encoding. The card projection is shared with the state trunk.
         type_embedding = self.action_type_emb(action_type)
@@ -217,8 +226,14 @@ class A3PolicyValueNet(nn.Module):
             [state_expanded, action_embedding, state_expanded * action_embedding],
             dim=-1,
         )
-        logits = self.policy_heads[PHASE_KEYS[phase_value]](policy_input).squeeze(-1)
+        return self.policy_heads[PHASE_KEYS[phase_value]](policy_input).squeeze(-1)
 
+    def _build_output(
+        self,
+        state: torch.Tensor,
+        logits: torch.Tensor,
+        batch_size: int,
+    ) -> ModelOutput:
         rank_logits = self.rank_head(state)
         identity_logits = self.identity_head(state).view(batch_size, 2, 4)
         hand_owner_logits = (
@@ -238,6 +253,89 @@ class A3PolicyValueNet(nn.Module):
             hand_owner_logits=hand_owner_logits,
             reveal_q=self.reveal_q(state),
         )
+
+    def forward(
+        self,
+        global_feats: torch.Tensor,
+        card_feats: torch.Tensor,
+        player_feats: torch.Tensor,
+        action_type: torch.Tensor,
+        action_card_mask: torch.Tensor,
+        action_feats: torch.Tensor,
+        phase: Phase | int | torch.Tensor,
+    ) -> ModelOutput:
+        phase_value = _phase_value(phase)
+        batch_size = global_feats.size(0)
+        state, card_tokens = self._encode_state(
+            global_feats,
+            card_feats,
+            player_feats,
+        )
+        logits = self._score_actions(
+            state,
+            card_tokens,
+            action_type,
+            action_card_mask,
+            action_feats,
+            phase_value,
+        )
+        return self._build_output(state, logits, batch_size)
+
+    def forward_chunked(
+        self,
+        global_feats: torch.Tensor,
+        card_feats: torch.Tensor,
+        player_feats: torch.Tensor,
+        action_type: torch.Tensor,
+        action_card_mask: torch.Tensor,
+        action_feats: torch.Tensor,
+        phase: Phase | int | torch.Tensor,
+        *,
+        action_chunk_size: int = 4096,
+    ) -> ModelOutput:
+        """Same as :meth:`forward` but scores actions in bounded chunks.
+
+        The legal-action count can reach six figures in the tribute phase, and
+        scoring them in one tensor needs hundreds of megabytes. Chunking keeps
+        the peak allocation independent of the action count.
+        """
+
+        phase_value = _phase_value(phase)
+        batch_size = global_feats.size(0)
+        state, card_tokens = self._encode_state(
+            global_feats,
+            card_feats,
+            player_feats,
+        )
+
+        action_count = action_type.size(1)
+        chunk_size = max(1, int(action_chunk_size))
+        if action_count <= chunk_size:
+            logits = self._score_actions(
+                state,
+                card_tokens,
+                action_type,
+                action_card_mask,
+                action_feats,
+                phase_value,
+            )
+        else:
+            chunks: list[torch.Tensor] = []
+            for start in range(0, action_count, chunk_size):
+                end = min(start + chunk_size, action_count)
+                chunks.append(
+                    self._score_actions(
+                        state,
+                        card_tokens,
+                        action_type[:, start:end],
+                        action_card_mask[:, start:end],
+                        action_feats[:, start:end],
+                        phase_value,
+                    )
+                )
+            logits = torch.cat(chunks, dim=1)
+
+        return self._build_output(state, logits, batch_size)
 
     def policy(
         self,

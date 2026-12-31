@@ -63,11 +63,13 @@ class ModelServer:
         device: str | torch.device = "cpu",
         host: str = "127.0.0.1",
         port: int = 8766,
+        action_chunk_size: int = 4096,
     ) -> None:
         self.model = model
         self.device = device
         self.host = host
         self.port = port
+        self.action_chunk_size = action_chunk_size
         self._lock = threading.RLock()
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
@@ -82,7 +84,7 @@ class ModelServer:
         with self._lock:
             self.model.eval()
             with torch.no_grad():
-                output = self.model(
+                output = self.model.forward_chunked(
                     batch.global_feats,
                     batch.card_feats,
                     batch.player_feats,
@@ -90,6 +92,7 @@ class ModelServer:
                     batch.action_card_mask,
                     batch.action_feats,
                     batch.phase,
+                    action_chunk_size=self.action_chunk_size,
                 )
                 policy = masked_softmax(
                     output.logits,
