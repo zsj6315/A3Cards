@@ -1,0 +1,52 @@
+{
+  "run_name": "a3-ai-server",
+  "data": "training/data/selfplay.jsonl",
+  "checkpoint_dir": "training/runs",
+  "device": "cuda",
+  "model": {
+    "d_model": 192,
+    "nhead": 4,
+    "num_layers": 4,
+    "dim_feedforward": 768,
+    "dropout": 0.1,
+    "hand_owner_head": false
+  },
+  "training": {
+    "max_steps": 5000,
+    "batch_size": 32,
+    "eval_batch_size": 16,
+    "learning_rate": 0.0002,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "seed": 0,
+    "log_every": 50,
+    "verify_interval": 100,
+    "verify_patience": 3,
+    "min_delta": 0.0005,
+    "verify_metric": "policy_top1",
+    "verify_mode": "max",
+    "target_metric_value": null,
+    "lr_decay_factor": 0.5,
+    "max_lr_drops": 2,
+    "holdout_ratio": 0.2,
+    "holdout_max_samples": 5000
+  },
+  "benchmark": {
+    "model_url": "",
+    "games": 20,
+    "target": 5,
+    "max_rounds": 8,
+    "timeout_sec": 600,
+    "strength_enabled": true
+  },
+  "dashboard": {
+    "host": "0.0.0.0",
+    "port": 8765,
+    "refresh_seconds": 5,
+    "keep_alive": false
+  },
+  "model_server": {
+    "host": "127.0.0.1",
+    "port": 8766
+  }
+}

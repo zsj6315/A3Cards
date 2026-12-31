@@ -1,0 +1,52 @@
+{
+  "run_name": "a3-ai-local",
+  "data": "training/data/selfplay.jsonl",
+  "checkpoint_dir": "training/runs",
+  "device": "cpu",
+  "model": {
+    "d_model": 192,
+    "nhead": 4,
+    "num_layers": 4,
+    "dim_feedforward": 768,
+    "dropout": 0.1,
+    "hand_owner_head": false
+  },
+  "training": {
+    "max_steps": 40,
+    "batch_size": 8,
+    "eval_batch_size": 8,
+    "learning_rate": 0.0002,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "seed": 0,
+    "log_every": 5,
+    "verify_interval": 10,
+    "verify_patience": 2,
+    "min_delta": 0.001,
+    "verify_metric": "policy_top1",
+    "verify_mode": "max",
+    "target_metric_value": null,
+    "lr_decay_factor": 0.5,
+    "max_lr_drops": 1,
+    "holdout_ratio": 0.2,
+    "holdout_max_samples": 500
+  },
+  "benchmark": {
+    "model_url": "",
+    "games": 4,
+    "target": 5,
+    "max_rounds": 8,
+    "timeout_sec": 300,
+    "strength_enabled": true
+  },
+  "dashboard": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "refresh_seconds": 5,
+    "keep_alive": false
+  },
+  "model_server": {
+    "host": "127.0.0.1",
+    "port": 8766
+  }
+}

@@ -1,0 +1,694 @@
+# A3 AI Training (Python)
+
+这是 `docs/ai-training-design.md` 的 Python 参考实现，不是完整规则引擎。真实训练时，规则状态、合法动作和 cheating-free observation 应由现有 TypeScript 引擎导出，或由经过差分测试的 Python/Rust 模拟器实现。
+
+## 目录
+
+```text
+training/
+  a3_ai/
+    schema.py     观察、动作、卡牌/玩家/动作特征布局
+    features.py   单样本/批次编码、动作 mask、策略目标归一化
+    model.py      实体 Transformer、动作编码器、分阶段策略头、价值/排名/奖励/信念头
+    losses.py     policy/value/round_reward/step_reward/rank/belief/entropy 线性组合损失
+    evaluate.py   加载 checkpoint 做离线与强度评估
+    pimc.py       PIMC/MCTS 骨架，依赖 GameEnv 适配器
+    selfplay_data.py  JSONL 读取与按阶段分组
+    train.py      随机批次冒烟 / --data 真实数据 / --config 配置训练
+    train_from_jsonl.py 真实自博弈 JSONL 的独立训练入口
+    train_loop.py 配置驱动训练、verify、checkpoint、dashboard
+    config.py     JSON 配置加载与校验
+    verify.py     训练轮数/verify patience/LR reduce 控制器
+    benchmark.py  离线 holdout benchmark
+    strength_benchmark.py  调用 TS 对 heuristic 的强度 benchmark
+    dashboard.py  无依赖 HTTP dashboard
+    model_server.py 本地模型推理服务（给 TS benchmark 用）
+    runtime.py     显存探测（mem_get_info）与训练单实例锁
+  bridge/
+    legalActions.ts  全阶段合法动作枚举与动作特征
+    observation.ts   cheating-free Observation 特征导出
+    selfplay.ts      使用现有 TS 规则引擎生成自博弈 JSONL
+    reward.ts        局面价值与一步收益标签
+    benchmark.ts     模型 vs heuristic 强度 benchmark
+    tsconfig.json    独立 typecheck 配置（allowImportingTsExtensions）
+    configs/
+    train.local.json 本机 RTX 4060 训练配置（CUDA + round/step reward）
+    train.json       本地小步数配置
+    train.server.json 服务器长训练配置
+    train.server.lowmem.json 小内存服务器配置
+    train.server.cli.json 纯命令行训练（不开放 dashboard/model 端口）
+    train.server.tiny.json 极小内存诊断配置（20 步、batch=1）
+    smoke.json       3 步端到端冒烟配置
+    smoke.cli.json   3 步纯命令行冒烟配置
+    smoke.local.json 5 步 CUDA/AMP 冒烟配置
+    smoke.local.big.json 3 步 d256/6/batch32 GPU 显存测试
+    smoke.local.first.json 20 步 CUDA 冒烟（首个 checkpoint 用，带动作数上限）
+    train.local.first.json 首个可用 checkpoint 配置（batch=8、动作数上限 256）
+  scripts/
+    check_server_env.sh 服务器环境检查
+    run_server_train.sh 生成数据并启动服务器训练
+  tests/
+    test_model.py 形状、mask、softmax、反向传播测试
+    test_pimc.py  PIMC 规划器冒烟测试
+    test_training_controls.py 配置、split、verify 控制测试
+```
+
+## 安装
+
+```bash
+pip install -r training/requirements.txt
+```
+
+本机已检测到 RTX 4060 Laptop 8GB、i7-14650HX、16GB RAM；`train.local.json` 使用 CUDA。CUDA 13 对应安装：
+
+```powershell
+python -m pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.14.1+cu130
+```
+
+验证：
+
+```powershell
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+## 运行
+
+从项目根目录执行：
+
+```bash
+python -m training.a3_ai.train --steps 10 --batch-size 4 --actions 8
+```
+
+测试：
+
+```bash
+python -m unittest discover -s training/tests -t . -v
+npx tsc -p training/bridge/tsconfig.json --noEmit
+```
+
+## 真实自博弈数据
+
+用现有 TypeScript 规则引擎跑启发式 AI 自博弈，导出 JSONL：
+
+```bash
+npm run selfplay -- --matches 1 --target 5 --max-rounds 8 --max-samples 300 --out training/data/selfplay.jsonl
+```
+
+- `target=1` 只会打一局，通常没有贡牌/回牌/领回样本；
+- 想覆盖 `return`/`pick`，用 `target=5` 或更高，让长局进入第二局及以后；
+- `reveal` 样本只在有独食的局出现，数量天然较少；
+- 当前策略目标是启发式 AI 的 one-hot 选择，用于打通数据链路；正式训练应替换为 PIMC/IS-MCTS 搜索访问分布。
+
+用导出的数据做最小一步训练：
+
+```bash
+python -m training.a3_ai.train --data training/data/selfplay.jsonl --batch-size 8 --steps 1
+```
+
+`training/a3_ai/train_from_jsonl.py` 是同一逻辑的独立入口：
+
+```bash
+python -m training.a3_ai.train_from_jsonl --data training/data/selfplay.jsonl --batch-size 8 --steps 1
+```
+
+脚本会按 `play/return/pick/reveal` 分组，每组取一个小 batch，四个阶段共享一次优化器 step。输出示例：
+
+```text
+loaded samples: {'reveal': 1, 'play': 191, 'return': 5, 'pick': 13}
+step 0001 total_loss=14.3168
+  reveal: loss=1.8180 policy=0.4601 ...
+  play: loss=3.1254 policy=1.9963 ...
+  return: loss=6.5043 policy=5.5341 ...
+  pick: loss=2.8691 policy=1.5766 ...
+```
+
+## 奖励与损失设计
+
+自博弈样本新增两个主要奖励标签：
+
+- `round_reward`：本局实际排名收益，来自 `scoreRound` 的分数增量，按 `delta / 4` 归一化到 0..1；
+- `step_reward`：一步局势变化收益，来自启发式局面价值的 before/after 差 × 4，裁剪到 -1..1。
+
+模型新增两个头：
+
+```text
+round_reward_head  -> sigmoid，预测本局排名收益
+step_reward_head   -> tanh，预测一步局势变化收益
+```
+
+损失是配置化的线性组合：
+
+```text
+L = w_policy   * policy_loss
+  + w_value    * final_match_value_loss
+  + w_score    * match_score_loss
+  + w_round    * round_reward_loss
+  + w_step     * step_reward_loss
+  + w_rank     * final_rank_loss
+  + w_belief   * identity_belief_loss
+  - w_entropy  * policy_entropy
+  + weight_decay * ||theta||^2
+```
+
+`train.local.json` 的主权重：
+
+```json
+"round_reward": 1.5,
+"step_reward": 2.0,
+"policy": 0.5,
+"value": 0.3
+```
+
+即本局排名收益和一步局势收益是主目标，策略模仿降为辅助。
+
+## 配置驱动训练
+
+本机 RTX 4060 配置：`training/configs/train.local.json`。  
+服务器配置：`training/configs/train.server.json`。  
+所有路径相对仓库根目录；端口、步数、verify 条件、benchmark 参数都在 JSON 里改。
+
+本机训练：
+
+```powershell
+cd D:\A3Cards
+
+# 重新生成带 round_reward / step_reward 的数据（已有数据可跳过）
+npm run selfplay -- --matches 20 --target 5 --max-rounds 8 --max-samples 5000 --out training/data/selfplay.jsonl
+
+python -m training.a3_ai.train --config training/configs/train.local.json
+```
+
+或直接：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File training\scripts\run_local_train.ps1
+```
+
+`train.local.json` 默认：
+
+```text
+RTX 4060 8GB, d_model=256, 6 层, batch=32, eval_batch=16
+AMP/TF32 开启
+max_samples=4000, max_steps=10000
+verify_metric=strength.win_rate, verify_interval=200
+dashboard=8765, model_server=8766
+```
+
+如果 GPU OOM，先降 `batch_size` 到 16、`eval_batch_size` 到 8；再降 `d_model` 到 192 或层数到 4。
+本机训练建议直接用 `train.local.first.json`（已内置动作数上限与显存预检），见上面的“本机 GPU 显存治理”。
+
+```bash
+python -m training.a3_ai.train --config training/configs/train.json
+```
+
+常用入口：
+
+```bash
+# 训练结束仍保留 dashboard，按 Ctrl-C 退出
+python -m training.a3_ai.train --config training/configs/train.json --keep-dashboard
+
+# 3 步端到端冒烟（dashboard + model server + strength benchmark）
+python -m training.a3_ai.train --config training/configs/smoke.json
+```
+
+### 训练停止/调整条件
+
+`training` 配置：
+
+| 字段 | 作用 |
+|---|---|
+| `max_steps` | 硬上限，达到即停 |
+| `verify_interval` | 每隔多少步跑一次 holdout benchmark |
+| `verify_patience` | 连续多少次 verify 未提升后触发调整 |
+| `min_delta` | 视为“提升”的最小幅度 |
+| `verify_metric` | 用于 verify 的指标，如 `policy_top1`、`value_mae`、`strength.win_rate` |
+| `verify_mode` | `max` 或 `min` |
+| `target_metric_value` | 达到该值立即停止；`null` 表示不启用 |
+| `lr_decay_factor` | 触发调整时学习率乘数 |
+| `max_lr_drops` | 最多降多少次学习率；用完后再触发 patience 就早停 |
+| `holdout_ratio` | 验证集比例 |
+| `max_actions` | 单个样本的合法动作数上限；`null` 表示不截断（见“本机 GPU 显存治理”） |
+| `min_free_vram_mb` | 启动前要求的最小空闲显存；不足直接退出 |
+
+行为：
+
+```text
+每 verify_interval 步：
+  跑 holdout benchmark + 可选 strength benchmark
+  记录 metrics.jsonl / dashboard / checkpoint
+  指标提升 → 保存 best.pt
+  连续 verify_patience 次未提升 → 降 LR
+  降 LR 次数用完仍无提升 → 早停
+  达到 max_steps → 正常结束
+  达到 target_metric_value → 立即结束
+```
+
+### 纯命令行训练（不开放端口）
+
+如果不想用 SSH 隧道连接 dashboard，用：
+
+```bash
+python -m training.a3_ai.train \
+  --config training/configs/train.server.cli.json
+```
+
+该配置：
+
+```json
+"dashboard": { "enabled": false },
+"benchmark": { "strength_enabled": false }
+```
+
+不会启动 8765 dashboard，也不会启动 8766 model server。训练过程中：
+
+- 每 `log_every` 步输出 loss/policy/value/LR/RSS；
+- 每 `verify_interval` 步输出完整 holdout benchmark；
+- 结束/早停/信号中断都会写 `summary.json`；
+- 异常会写 `status=error` 的 summary 并打印 `[train] ERROR`；
+- `SIGINT`/`SIGTERM` 会在当前 step 后停止，`stop_reason=signal_2/15`。
+
+常见 `stop_reason`：
+
+```text
+max_steps                    达到最大步数
+target_metric_reached        达到 target_metric_value
+verify_patience_exhausted    patience 和 LR reduce 次数都用完
+signal_2                     Ctrl-C
+signal_15                    SIGTERM
+error_<Exception>            未捕获异常，summary 中带 error
+```
+
+快速验证纯 CLI（3 步，不开放端口）：
+
+```bash
+python -m training.a3_ai.train --config training/configs/smoke.cli.json
+```
+
+### Dashboard 与模型服务
+
+- Dashboard：`http://127.0.0.1:8765/`（`configs/train.json`）
+- 模型服务：`http://127.0.0.1:8766/predict`（只给本地 benchmark 用）
+- `dashboard.enabled=false` 时不启动 dashboard；`benchmark.strength_enabled=false` 时不启动 model server，也不会占用 8765/8766。
+- 服务器配置把 dashboard 绑到 `0.0.0.0:8765`；建议用 SSH 隧道访问，不要直接暴露公网：
+
+```bash
+ssh -L 8765:127.0.0.1:8765 user@your-server
+# 浏览器打开 http://127.0.0.1:8765/
+```
+
+Dashboard 每 `refresh_seconds` 秒拉一次 `/metrics.json`，显示 `policy_top1`、`policy_nll`、`value_mae`、`round_reward_mae`、`step_reward_mae`、`rank_acc`、`identity_acc`、strength `win_rate`、`avg_rank`、`avg_score_diff` 等。
+
+### Benchmark
+
+离线 benchmark（holdout）：
+
+- `policy_top1`：模型 argmax 与目标动作一致率；
+- `policy_nll`：策略交叉熵；
+- `policy_entropy`：策略熵；
+- `value_mae` / `value_rmse`：长局价值误差；
+- `round_reward_mae`：本局排名收益误差；
+- `step_reward_mae`：一步局势变化收益误差；
+- `score_mae`：得分差误差；
+- `rank_acc`：名次预测准确率；
+- `identity_acc`：♠A/♠3 归属预测准确率；
+- 按 `play/return/pick/reveal` 分阶段统计。
+
+强度 benchmark（`training/bridge/benchmark.ts`）：
+
+- 模型占一个座位，其余座位用当前启发式 `AiPlayer`；
+- 每个 game 轮换模型座位；
+- 输出 `win_rate`、`top2_rate`、`avg_rank`、`avg_score_diff`、`model_errors`；
+- 通过本地 model server 推理，不读取隐藏手牌。
+
+### 查看训练效果
+
+每次 run 目录里有：
+
+```text
+config.json      本次训练配置（评估时用它复现同一份 holdout split）
+metrics.jsonl    每步/每次 verify 记录
+best.pt          按 verify_metric 选出的最佳 checkpoint
+last.pt          最后一次 verify 的 checkpoint
+summary.json     最终指标和 stop_reason
+```
+
+离线评估：
+
+```bash
+RUN=training/runs/a3-ai-server-cli-20261114-233631
+
+python -m training.a3_ai.evaluate \
+  --checkpoint "$RUN/best.pt" \
+  --config "$RUN/config.json" \
+  --skip-strength
+```
+
+同时跑模型 vs 启发式强度 benchmark：
+
+```bash
+python -m training.a3_ai.evaluate \
+  --checkpoint "$RUN/best.pt" \
+  --config "$RUN/config.json" \
+  --strength-games 20 \
+  --model-port 8776
+```
+
+对比最终 checkpoint：
+
+```bash
+python -m training.a3_ai.evaluate \
+  --checkpoint "$RUN/last.pt" \
+  --config "$RUN/config.json" \
+  --strength-games 20 \
+  --model-port 8776
+```
+
+指标解释：
+
+- `policy_top1`：与启发式 one-hot 目标的一致率，不等于真实强度；
+- `policy_nll`：策略交叉熵；
+- `value_mae` / `score_mae`：长局价值和得分差误差；
+- `round_reward_mae` / `step_reward_mae`：本局排名与一步局势收益误差；
+- `rank_acc`：名次预测准确率；
+- `identity_acc`：♠A/♠3 归属准确率；
+- `strength.win_rate`：模型座位最终第一的比例；
+- `top2_rate`、`avg_rank`、`avg_score_diff`：强度和稳定性；
+- `model_errors` 必须为 0，否则 benchmark 不有效。
+
+注意：评估时用 run 目录里的 `config.json`，不要用后来改过的 `train.server.cli.json`，否则 holdout split 和 max_samples 可能不一致。
+
+### 服务器迁移
+
+```bash
+# 服务器上，项目目录 /opt/a3cards
+cd /opt/a3cards
+
+# 1. 环境检查
+bash training/scripts/check_server_env.sh
+
+# 2. Python 依赖
+python3 -m pip install -r training/requirements.txt
+
+# 3. 生成自博弈数据（20 局、目标 5 分，覆盖 return/pick）
+npm run selfplay -- \
+  --matches 20 --target 5 --max-rounds 8 --max-samples 5000 \
+  --out training/data/selfplay.jsonl
+
+# 4. 长训练 + dashboard
+bash training/scripts/run_server_train.sh
+# 或
+python3 -m training.a3_ai.train --config training/configs/train.server.json
+```
+
+建议用 `tmux`/`screen`/systemd 跑长训练：
+
+```bash
+tmux new -s a3train
+cd /opt/a3cards-training
+bash training/scripts/run_server_train.sh
+# Ctrl-B D 脱离，tmux attach -t a3train 回来
+```
+
+如果 `tmux new -s a3train` 直接显示 `[exited]`：
+
+```bash
+tmux -V
+echo "$TMUX"
+tmux ls
+```
+
+- `$TMUX` 非空说明你已经在 tmux 里，不要嵌套，直接在当前窗口运行训练；
+- `tmux ls` 没有 session 时用 detached 方式：
+
+```bash
+tmux new-session -d -s a3train
+tmux attach -t a3train
+```
+
+- 如果只是想在当前 SSH 终端看输出，不需要 tmux；保持 SSH 连接即可：
+
+```bash
+python -m training.a3_ai.train \
+  --config training/configs/train.server.cli.json
+```
+
+产物：
+
+```text
+training/runs/<run_name>-<timestamp>/
+  config.json
+  metrics.jsonl
+  best.pt
+  last.pt
+  summary.json
+```
+
+`training/data/` 和 `training/runs/` 已在 `training/.gitignore` 中忽略。
+
+### 本机 GPU 显存治理（本机 OOM 修复）
+
+2026-11-15 的三次本地训练（`training/runs/a3-ai-local-20261115-*`）全部以 CUDA OOM 结束，
+原因是训练启动时显存已被其他进程占满，报错里的进程显存数字（`17179869184.00 GiB`）是 Windows
+驱动上报溢出后的错误值，不能采信。现在训练进程自带以下保护：
+
+1. **启动前显存预检**：用 `torch.cuda.mem_get_info()` 读取空闲显存，低于
+   `training.min_free_vram_mb`（默认 2048MB）直接退出，并提示先关闭占用显存的程序，
+   不再等到第 N 步才 OOM。
+2. **单实例锁**：`training/runs/.train.lock` 记录 pid，上一次 run 没退干净时会直接拒绝启动，
+   避免多个训练进程叠加占用显存。
+3. **动作数上限**：合法动作数直接决定显存峰值（`collate` 按批内最大动作数填充）。
+   `training.max_actions`（默认 `null` 表示不限制）会在数据加载阶段截断超长动作列表，
+   **策略目标动作永远保留**，其余按原顺序补足；截断统计会打印并写进 `summary.json`。
+4. **按动作数分桶采样**：每步从动作数接近的桶里取 batch，避免单个离群样本把整批撑大。
+5. **显存日志**：`metrics.jsonl` 的每步记录包含 `cuda_alloc_mb` / `cuda_reserved_mb` /
+   `cuda_max_alloc_mb`，`summary.json` 记录整轮峰值。
+
+`return` 阶段的合法动作是组合爆炸的：贡牌时要把手里所有可选牌的所有组合列出来，
+一个样本曾出现 167,960 个合法动作。动作数上限就是为这种情况准备的。
+
+```bash
+# 冒烟（20 步，batch=2，动作数上限 64）
+python -m training.a3_ai.train --config training/configs/smoke.local.first.json
+
+# 首个可用 checkpoint（200 步，batch=8，动作数上限 256）
+python -m training.a3_ai.train --config training/configs/train.local.first.json
+
+# 或者用脚本（会先打印显存占用并设置 expandable_segments）
+powershell -ExecutionPolicy Bypass -File training\scripts\run_local_train.ps1 training/configs/train.local.first.json
+```
+
+已产出的首个 checkpoint：
+
+```text
+training/runs/a3-ai-first-20261231-193111/
+  best.pt / last.pt / config.json / metrics.jsonl / summary.json
+  policy_top1 0.6338 (step 50) -> 0.6763 (step 150)
+  cuda_max_alloc_mb ≈ 96MB
+```
+
+评估：
+
+```bash
+python -m training.a3_ai.evaluate \
+  --checkpoint training/runs/a3-ai-first-20261231-193111/best.pt \
+  --config training/runs/a3-ai-first-20261231-193111/config.json \
+  --skip-strength
+```
+
+注意：`policy_top1` 只表示“和启发式 one-hot 目标一致的比例”，不代表强度；
+真正的强度要看 `strength.win_rate`。
+
+### 小内存服务器 / OOM
+
+如果训练进程在第一步左右被 `killed`，先确认是否 OOM：
+
+```bash
+free -h
+dmesg -T | tail -50
+journalctl -k --since "15 min ago" | tail -50
+cat /sys/fs/cgroup/memory.max 2>/dev/null
+cat /sys/fs/cgroup/memory.events 2>/dev/null
+```
+
+使用低内存配置：
+
+```bash
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export MALLOC_ARENA_MAX=2
+
+python -m training.a3_ai.train \
+  --config training/configs/train.server.lowmem.json
+```
+
+低内存配置会：
+
+- 模型从 `d_model=192/4 层` 降到 `128/2 层`；
+- `batch_size` 从 32 降到 8；
+- 最多加载 2500 条样本；
+- strength benchmark 从 20 局降到 8 局。
+
+仍然 OOM 时先用极小配置定位：
+
+```bash
+python -m training.a3_ai.train \
+  --config training/configs/train.server.tiny.json
+```
+
+该配置 `d_model=64 / 1 层 / batch=1 / 200 样本 / 20 步`。
+
+如果 tiny 也被 `killed`，先测 PyTorch 导入本身的内存：
+
+```bash
+python - <<'PY'
+import resource, torch
+print("torch", torch.__version__, "threads", torch.get_num_threads())
+print("maxrss_mb", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
+PY
+```
+
+并检查 cgroup：
+
+```bash
+free -h
+cat /sys/fs/cgroup/memory.max 2>/dev/null
+cat /sys/fs/cgroup/memory.current 2>/dev/null
+cat /sys/fs/cgroup/memory.events 2>/dev/null
+dmesg -T | tail -50
+```
+
+如果 `memory.max` 只有 512M/1G，PyTorch 本身就可能接近上限；需要加 swap 或换更大内存实例，单纯改模型参数不一定够。
+
+### 2G 内存的关键点：eval batch
+
+训练时日志里的 `loaded samples=2500` 表示 `max_samples` **仍然是 2500**，不是 1000。检查：
+
+```bash
+grep -n '"batch_size"\|"eval_batch_size"\|"max_samples"' \
+  training/configs/train.server.cli.json
+```
+
+`train.server.cli.json` 现在使用：
+
+```json
+"batch_size": 8,
+"eval_batch_size": 8,
+"max_samples": 2000
+```
+
+`eval_batch_size` 是 holdout benchmark 的 batch。之前它被硬编码为至少 32，在 play 阶段动作数很多时会造成明显内存峰值。现在改为独立配置。
+
+重新跑后应看到：
+
+```text
+[train] loaded samples=2000
+[train] max_steps=... batch=8 eval_batch=8 max_samples=2000
+[verify] start step=... holdout=400 eval_batch=8 rss=...MB
+```
+
+如果仍然 OOM，再降：
+
+```json
+"eval_batch_size": 2,
+"max_samples": 500
+```
+
+## JSONL 字段
+
+每一行对应一个决策点：
+
+```text
+phase       play / return / pick / reveal
+global      48 维全局特征
+cards       52 × 32 卡牌特征
+players     4 × 24 玩家特征
+actions     合法动作列表（type/cards/feats/legal）
+policy      one-hot 或搜索策略目标，长度同 actions
+value       长局收益，[-1, 1]
+score       得分差，[-1, 1]
+rank        0..3 名次
+round_reward 本局排名收益，[0, 1]
+step_reward  一步局势变化收益，[-1, 1]
+identity    [2][4] ♠A/♠3 归属标签
+```
+
+`training/bridge/observation.ts` 只使用自己手牌、公开出牌、余牌数、公开身份/贡牌信息和公开分数；不会读取其他玩家隐藏手牌或隐藏队伍分组。`identity` 只作为训练标签，不进入 Observation。
+
+## 核心用法
+
+```python
+from training.a3_ai.features import collate
+from training.a3_ai.losses import LossWeights, compute_loss
+from training.a3_ai.model import A3PolicyValueNet
+
+batch = collate(observations, policy_targets=search_policy, value_targets=values)
+model = A3PolicyValueNet()
+output = model(
+    batch.global_feats,
+    batch.card_feats,
+    batch.player_feats,
+    batch.action_type,
+    batch.action_card_mask,
+    batch.action_feats,
+    batch.phase,
+)
+loss, metrics = compute_loss(output, batch, LossWeights())
+```
+
+策略输出：
+
+```python
+probs = masked_softmax(output.logits, batch.action_mask, temperature=1.0)
+```
+
+`probs` 只覆盖当前合法动作；非法动作永远为 0。规则引擎仍是最终裁判。
+
+## 与 TypeScript 引擎对接
+
+需要新增/复用一个规则适配层，输出：
+
+1. `Observation`
+   - 只包含该玩家可见信息；
+   - 52 张牌的 `card_feats`；
+   - 4 个玩家的 `player_feats`；
+   - 当前阶段。
+2. `Action[]`
+   - 当前所有合法动作；
+   - 每个动作带 `ActionType`、牌 id、动作特征；
+   - `legal=False` 的动作不应由引擎返回，模型侧仍会 mask。
+3. 目标
+   - `policy_targets`：搜索访问分布或启发式策略；
+   - `value_targets`：队伍/独食最终收益；
+   - `rank_targets`：名次；
+   - `identity_targets`：♠A/♠3 归属（辅助任务）。
+
+建议先做一个 Node/TS 自博弈 worker，把每个决策点写成 JSONL：
+
+```text
+observation tensors + legal actions + search policy + outcome
+```
+
+Python 训练进程读取 JSONL/Parquet，训练完成后导出 ONNX 给 Node/浏览器推理。
+
+## PIMC 适配器
+
+`pimc.py` 的 `GameEnv` 需要实现：
+
+```python
+determinize(observation, rng) -> world
+current_seat(world) -> int
+legal_actions(world) -> Sequence[Action]
+apply(world, action) -> world
+is_terminal(world) -> bool
+returns(world) -> Sequence[float]  # 每个座位的最终收益
+observation(world, seat) -> Observation
+```
+
+`determinize` 必须只依据公开信息采样隐藏手牌/身份，不能把真实隐藏状态泄露给模型。`value_transform` 用于把当前行动者视角的网络价值转换成根玩家视角。
+
+## 重要约束
+
+- 模型不能读取其他玩家手牌、未公开的 `teams.groups` 或真实身份牌归属。
+- 规则动作 mask 是安全底线，模型不能绕过。
+- 训练模拟器必须与 `src/game/` 的 TS 引擎做差分测试。
+- 线上推理要放 worker thread / Web Worker，避免阻塞动画和事件循环。

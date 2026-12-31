@@ -1,0 +1,53 @@
+{
+  "run_name": "a3-ai-server-lowmem",
+  "data": "training/data/selfplay.jsonl",
+  "checkpoint_dir": "training/runs",
+  "device": "cpu",
+  "model": {
+    "d_model": 128,
+    "nhead": 4,
+    "num_layers": 2,
+    "dim_feedforward": 512,
+    "dropout": 0.1,
+    "hand_owner_head": false
+  },
+  "training": {
+    "max_steps": 2000,
+    "batch_size": 8,
+    "eval_batch_size": 4,
+    "learning_rate": 0.0002,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "seed": 0,
+    "log_every": 20,
+    "verify_interval": 50,
+    "verify_patience": 3,
+    "min_delta": 0.0005,
+    "verify_metric": "policy_top1",
+    "verify_mode": "max",
+    "target_metric_value": null,
+    "lr_decay_factor": 0.5,
+    "max_lr_drops": 2,
+    "holdout_ratio": 0.2,
+    "holdout_max_samples": 1000,
+    "max_samples": 2500
+  },
+  "benchmark": {
+    "model_url": "",
+    "games": 8,
+    "target": 5,
+    "max_rounds": 8,
+    "timeout_sec": 600,
+    "strength_enabled": true
+  },
+  "dashboard": {
+    "host": "0.0.0.0",
+    "port": 8765,
+    "refresh_seconds": 5,
+    "keep_alive": false
+  },
+  "model_server": {
+    "host": "127.0.0.1",
+    "port": 8766
+  }
+}
