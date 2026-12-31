@@ -10,9 +10,12 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from training.a3_ai.selfplay_data import apply_action_cap, load_selfplay_jsonl
 

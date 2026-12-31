@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import argparse
 import statistics
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from training.a3_ai.evaluate import _load_checkpoint
 from training.a3_ai.features import collate
@@ -45,17 +49,26 @@ def main() -> None:
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--iterations", type=int, default=50)
     parser.add_argument("--action-chunk-size", type=int, default=4096)
+    parser.add_argument(
+        "--action-counts",
+        default="4,16,64,256,1024,16796",
+        help="comma separated legal-action counts to measure",
+    )
     args = parser.parse_args()
 
     device = torch.device(args.device)
     model, checkpoint = _load_checkpoint(args.checkpoint, device)
     model.eval()
 
+    action_counts = [
+        int(value) for value in args.action_counts.split(",") if value.strip()
+    ]
+
     print(f"checkpoint={args.checkpoint} step={checkpoint.get('step')} device={device}")
     print(f"action_chunk_size={args.action_chunk_size}")
     print("actions  latency_ms(p50)  latency_ms(p95)  peak_gpu_mb")
 
-    for action_count in (4, 16, 64, 256, 1024, 16796):
+    for action_count in action_counts:
         observation = make_observation(action_count)
         durations: list[float] = []
         start = time.perf_counter()

@@ -132,17 +132,50 @@ def collate(
     )
     action_mask = torch.zeros(batch_size, max_actions, dtype=torch.bool)
 
+    # The tribute phase can produce six-figure legal-action counts, so the
+    # per-action loop below is fully vectorised: assigning one torch scalar at
+    # a time cost ~13s for a 167,960-action observation.
+    card_rows: list[int] = []
+    card_columns: list[int] = []
+    card_indices: list[int] = []
+
     for row, observation in enumerate(observations):
+        actions = observation.actions
+        count = len(actions)
+
         global_feats[row] = torch.from_numpy(observation.global_feats)
         card_feats[row] = torch.from_numpy(observation.card_feats)
         player_feats[row] = torch.from_numpy(observation.player_feats)
 
-        for column, action in enumerate(observation.actions):
-            action_type[row, column] = int(action.type)
-            action_feats[row, column] = torch.from_numpy(action.feats)
-            action_mask[row, column] = bool(action.legal)
+        action_type[row, :count] = torch.tensor(
+            [int(action.type) for action in actions], dtype=torch.long
+        )
+        if count:
+            action_feats[row, :count] = torch.from_numpy(
+                np.stack(
+                    [
+                        np.asarray(action.feats, dtype=np.float32)
+                        for action in actions
+                    ],
+                    axis=0,
+                )
+            )
+        action_mask[row, :count] = torch.tensor(
+            [bool(action.legal) for action in actions], dtype=torch.bool
+        )
+
+        for column, action in enumerate(actions):
             for card_id in action.card_ids:
-                action_card_mask[row, column, CARD_TO_INDEX[card_id]] = 1.0
+                card_rows.append(row)
+                card_columns.append(column)
+                card_indices.append(CARD_TO_INDEX[card_id])
+
+    if card_rows:
+        action_card_mask[
+            torch.tensor(card_rows, dtype=torch.long),
+            torch.tensor(card_columns, dtype=torch.long),
+            torch.tensor(card_indices, dtype=torch.long),
+        ] = 1.0
 
     if not bool(action_mask.any(dim=1).all()):
         raise ValueError("each observation must contain at least one legal action")

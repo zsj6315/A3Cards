@@ -12,9 +12,12 @@ training/bridge/observation.ts.
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from training.a3_ai.evaluate import _load_checkpoint
 from training.a3_ai.model_server import ModelServer

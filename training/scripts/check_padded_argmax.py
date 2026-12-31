@@ -9,8 +9,12 @@ false miss.
 from __future__ import annotations
 
 import argparse
+import sys
+from pathlib import Path
 
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from training.a3_ai.benchmark import split_samples
 from training.a3_ai.config import load_config

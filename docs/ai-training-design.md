@@ -1107,7 +1107,7 @@ training/runs/a3-ai-first-20261231-193111/
 ```text
 [verify] step=50  policy_top1=0.6338
 [verify] step=100 policy_top1=0.6613
-[verify] step=150 policy_top1=0.6763   <- best.pt
+[verify] step=150 policy_top1=0.6763   <- best.pt（该数字受补齐列 argmax 问题影响，见 14.5）
 [verify] step=200 policy_top1=0.6675
 cuda_max_alloc_mb ≈ 96MB（8GB 卡）
 ```
@@ -1115,15 +1115,14 @@ cuda_max_alloc_mb ≈ 96MB（8GB 卡）
 评估（用 run 目录里的 `config.json`，保证 holdout split 一致）：
 
 ```text
-policy_top1=0.6763  policy_nll=0.8389  value_mae=0.8816
+policy_top1=0.6888  policy_nll=0.8389  value_mae=0.8816
 rank_acc=0.3275  identity_acc=0.3163
 ```
 
-强度 benchmark（4 局，仅用于验证推理链路可用）：
-
-```text
-win_rate=0.75  top2_rate=0.75  avg_rank=1.75  model_errors=0
-```
+注意：上面的 `policy_top1` 用的是修正后的掩码 argmax。原来的实现直接对
+`logits` 取 argmax，而批次会按批内最大动作数补齐，非法（补齐）列同样带 logits，
+会被误选成预测结果，使 `policy_top1` 随批次组成与排序在 0.14~0.68 之间漂移。
+修正后该指标与批次组成无关。
 
 命令：
 
@@ -1133,6 +1132,96 @@ python -m training.a3_ai.train --config training/configs/train.local.first.json
 python -m training.a3_ai.evaluate --checkpoint <run>/best.pt --config <run>/config.json --skip-strength
 ```
 
+### 14.5 强度对比结论：当前模型弱于启发式（2026-12-31）
+
+用同种子、同座位轮换的配对实验，把训练出的模型和“已被线上采用的简单启发式
+`AiPlayer`”放在同一张桌子上对打（`training/bridge/heuristicBaseline.ts` 生成对照组，
+`training/scripts/compare_strength.py` 做配对统计）。
+
+累计 800 局：
+
+```text
+                              model    baseline   delta
+win_rate                    0.2587       0.3200   -0.0612
+（4 人局随机水平 = 0.2500）
+
+配对名次：模型胜 216 / 平 321 / 基线胜 263
+符号检验：n=479, k=216, 双尾 p=0.0355
+Bootstrap 95% CI（胜率差）：[-0.1062, -0.0175]
+```
+
+结论：**置信区间不含 0，模型显著弱于启发式基线**；模型的胜率 0.2587 基本贴着
+4 人局的随机水平 0.25。
+
+分批结果也说明单批结论不可靠：
+
+```text
+seed 150, 40 局    model 0.425 / baseline 0.250   （看着模型强，p=0.19，不显著）
+seed 777, 160 局   model 0.250 / baseline 0.300
+seeds 11-55, 600 局 model 0.250 / baseline 0.330
+```
+
+原因分析：
+
+1. **策略目标就是启发式本身**。`training/bridge/selfplay.ts` 导出的是启发式选择的
+   one-hot，模型只是在用 2.9M 参数拟合启发式，本身没有任何超越启发式的信号；
+   `policy_top1=0.6888` 意味着它有约 31% 的决策与启发式不同，这部分偏离只会引入噪声。
+2. **训练规模不足**。200 步、4000 条样本、`d_model=192/4 层`，还没训练到收敛。
+3. **推理延迟曾经不可接受**。合法动作数直接决定耗时。把 `collate` 向量化之后
+   （原先每个动作一次 torch 标量赋值，167,960 个动作要 13.2 秒），
+   模型推理本身只要 ~212ms、峰值显存 136MB：
+
+   ```text
+   actions      p50        p95     peak_gpu_mb
+         4     9.4ms     16.7ms           30.9
+       256    10.4ms     17.9ms           32.0
+     1024    12.6ms     23.4ms           36.7
+     16796    28.3ms     56.9ms           60.7
+    167960   211.6ms    393.7ms          135.9
+   ```
+
+   但端到端 HTTP 仍有 3.8 秒，瓶颈已经**不在模型**，而在传输：
+   请求 JSON 31.87 MiB（每个动作带 25 维特征），响应 policy 3.69 MiB。
+   贡牌阶段耗时分解：
+
+   ```text
+   client json.loads       =  593 ms
+   server observation parse = 961 ms
+   server collate          = 790 ms
+   model forward chunked   = 534 ms
+   response json encode    = 126 ms
+   HTTP 传输开销            = 2520 ms
+   -----------------------------------
+   HTTP 往返合计            = 3843 ms
+   ```
+
+   要接入实时对局，还得按这个顺序继续优化：
+   ① 客户端只传动作类型+牌 id，动作特征在 Python 侧算（砍掉大部分 31.87 MiB）；
+   ② 响应只回 top-k 动作而不是完整 policy；
+   ③ 根本上限制贡牌阶段的合法动作枚举。
+
+因此当前 checkpoint **不具备替换线上启发式 AI 的条件**，游戏内仍应使用 `AiPlayer`。
+
+下一步优先级建议：
+
+1. 压缩贡牌阶段的 wire format（见上），把单次决策压到 100ms 以内；
+2. 用 PIMC/IS-MCTS 访问分布替换 one-hot 目标，让模型有超越启发式的信号（M1/M2）；
+3. 训练规模拉到收敛后再评估，强度评估必须用 ≥600 局并报告置信区间。
+
+复现命令：
+
+```bash
+python training/scripts/serve_model.py \
+    --checkpoint training/runs/a3-ai-first-20261231-193111/best.pt --port 8777
+
+python training/scripts/compare_strength.py \
+    --model-url http://127.0.0.1:8777/predict \
+    --games 120 --target 5 --max-rounds 4 --seeds 11,22,33,44,55
+
+python training/scripts/summarize_strength_runs.py
+```
+
 注意：`policy_top1` 只表示与启发式 one-hot 目标的一致率，不代表强度；
-策略目标仍是启发式 one-hot，替换成 PIMC/IS-MCTS 访问分布是下一步（M1/M2）。
+强度只看 `strength.win_rate`，且必须配合对照组和置信区间。
+
 

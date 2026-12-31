@@ -30,6 +30,7 @@ training/
     selfplay.ts      使用现有 TS 规则引擎生成自博弈 JSONL
     reward.ts        局面价值与一步收益标签
     benchmark.ts     模型 vs heuristic 强度 benchmark
+    heuristicBaseline.ts 纯 heuristic 对照组（强度基线）
     tsconfig.json    独立 typecheck 配置（allowImportingTsExtensions）
     configs/
     train.local.json 本机 RTX 4060 训练配置（CUDA + round/step reward）
@@ -47,8 +48,16 @@ training/
   scripts/
     check_server_env.sh 服务器环境检查
     run_server_train.sh 生成数据并启动服务器训练
+    serve_model.py      独立启动 checkpoint 模型服务（给强度对比用）
+    compare_strength.py 模型 vs 启发式的配对强度对比
+    measure_latency.py  推理延迟与峰值显存测量
+    profile_tribute_latency.py 贡牌阶段耗时分解（传输 vs 推理）
+    inspect_action_counts.py 各阶段合法动作数分布
+    stress_model_server.py 用最大观测压测模型服务
+    summarize_strength_runs.py 汇总多次强度对比结果
   tests/
     test_model.py 形状、mask、softmax、反向传播测试
+    test_features.py collate 向量化与旧实现逐元素等价测试
     test_pimc.py  PIMC 规划器冒烟测试
     test_training_controls.py 配置、split、verify 控制测试
 ```
@@ -496,7 +505,89 @@ python -m training.a3_ai.evaluate \
 ```
 
 注意：`policy_top1` 只表示“和启发式 one-hot 目标一致的比例”，不代表强度；
-真正的强度要看 `strength.win_rate`。
+真正的强度要看 `strength.win_rate`，而且必须配对照组和置信区间。
+
+### 强度对比：当前模型弱于启发式
+
+`training/bridge/heuristicBaseline.ts` 生成“纯启发式对照组”，
+`training/scripts/compare_strength.py` 用同种子、同座位轮换做配对比较：
+
+```bash
+# 1. 起模型服务
+python -m training.scripts.serve_model \
+  --checkpoint training/runs/a3-ai-first-20261231-193111/best.pt --port 8777
+
+# 2. 配对对比（多种子会池化统计）
+python training/scripts/compare_strength.py \
+  --model-url http://127.0.0.1:8777/predict \
+  --games 120 --target 5 --max-rounds 4 --seeds 11,22,33,44,55
+```
+
+累计 800 局的结论：
+
+```text
+model    win_rate=0.2587
+baseline win_rate=0.3200     （4 人局随机水平 = 0.25）
+符号检验 p=0.0355，Bootstrap 95% CI = [-0.1062, -0.0175]
+```
+
+**置信区间不含 0：当前 checkpoint 显著弱于线上已在用的启发式 `AiPlayer`**，
+胜率基本贴着随机水平。原因：策略目标就是启发式的 one-hot，模型只是在拟合它，
+本身没有超越启发式的信号。
+
+所以现在**不要**用这个 checkpoint 替换游戏里的 `AiPlayer`。
+
+### 推理延迟（RTX 4060，分块打分 + 向量化 collate 后）
+
+```text
+actions      p50        p95     peak_gpu_mb
+      4     9.4ms     16.7ms           30.9
+     16     8.6ms     17.4ms           30.9
+     64     9.8ms     17.3ms           30.9
+    256    10.4ms     17.9ms           32.0
+   1024    12.6ms     23.4ms           36.7
+  16796    28.3ms     56.9ms           60.7
+ 167960   211.6ms    393.7ms          135.9
+```
+
+`return`（贡牌）阶段的合法动作是组合爆炸的，最大实测 167,960 个。
+模型推理本身只要 ~212ms、峰值显存 136MB；真正的开销是**传输**：
+请求 JSON 有 31.87 MiB（每个动作带 25 维特征），响应 policy 3.69 MiB。
+
+贡牌阶段耗时分解（`profile_tribute_latency.py`，167,960 动作）：
+
+```text
+client json.loads      =  593 ms
+server observation parse = 961 ms
+server collate          = 790 ms
+model forward chunked   = 534 ms
+response json encode    = 126 ms
+HTTP 传输开销           = 2520 ms
+------------------------------------
+HTTP 往返合计           = 3843 ms
+```
+
+进一步提速的顺序：① 让客户端只传动作类型+牌 id，特征在 Python 侧算（能砍掉大部分
+31.87 MiB）；② 响应只回 top-k 动作而不是完整 policy；③ 根本上限制贡牌阶段的合法动作枚举。
+
+辅助脚本：
+
+```bash
+# 推理延迟与峰值显存
+python training/scripts/measure_latency.py --checkpoint <run>/best.pt
+
+# 贡牌阶段耗时分解
+python training/scripts/profile_tribute_latency.py --checkpoint <run>/best.pt
+
+# 各阶段合法动作数分布
+python training/scripts/inspect_action_counts.py --max-actions 256
+
+# 用数据里最大的观测压测模型服务
+python training/scripts/stress_model_server.py --url http://127.0.0.1:8777/predict
+
+# 汇总多次强度对比
+python training/scripts/summarize_strength_runs.py
+```
 
 ### 小内存服务器 / OOM
 
