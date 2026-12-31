@@ -69,6 +69,8 @@ class TrainingConfig:
     """相位采样：proportional 按样本数加权，round_robin 为旧的均分轮转。"""
     phase_sampling: str = "proportional"
     phase_min_share: float = 0.01
+    """可选：从已有 checkpoint 热启动（结构必须一致）。"""
+    init_checkpoint: str | None = None
 
 
 @dataclass(frozen=True)
@@ -103,6 +105,11 @@ def load_config(path: str | Path) -> AppConfig:
     model = ModelConfig(**raw.get("model", {}))
     loss = LossWeights(**raw.get("loss", {}))
     training = TrainingConfig(**raw.get("training", {}))
+    if training.init_checkpoint:
+        training = replace(
+            training,
+            init_checkpoint=str(_resolve_path(training.init_checkpoint, "")),
+        )
     benchmark = BenchmarkConfig(**raw.get("benchmark", {}))
     dashboard = DashboardConfig(**raw.get("dashboard", {}))
     model_server = ModelServerConfig(**raw.get("model_server", {}))

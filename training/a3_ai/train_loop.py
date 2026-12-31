@@ -262,6 +262,12 @@ def train_from_config(config_path: str | Path, *, keep_dashboard: bool = False) 
     summary_path = run_dir / "summary.json"
 
     model = A3PolicyValueNet(config.model).to(device)
+    if config.training.init_checkpoint:
+        init_path = Path(config.training.init_checkpoint)
+        payload = torch.load(init_path, map_location=device, weights_only=False)
+        state_dict = payload.get("model", payload)
+        model.load_state_dict(state_dict)
+        print(f"[train] warm start from {init_path} (step={payload.get('step')})", flush=True)
     if device == "cuda":
         torch.cuda.reset_peak_memory_stats()
     print(
