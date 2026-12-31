@@ -420,6 +420,49 @@ export function actionKey(action: BridgeAction): string {
   return `${action.type}:${[...action.cards].sort().join(',')}`;
 }
 
+/** 动作的廉价启发式分数（与 AiPlayer.playScore 的主干一致），用于超大动作空间的候选裁剪。 */
+export function proxyScore(action: BridgeAction): number {
+  if (action.type === ACTION_TYPE.PASS) return 0;
+  const feats = action.feats;
+  const cardsUsed = (feats[13] ?? 0) * 13;
+  const structureDelta = (feats[20] ?? 0) * 50;
+  const control = (feats[21] ?? 0) * 50;
+  return cardsUsed * 6 + structureDelta * 1.5 - control * 0.8;
+}
+
+/**
+ * 模型推理的动作数上限。
+ *
+ * 回牌阶段手牌可能超过 13 张（收到贡牌后），合法动作可达 C(22,9) ≈ 50 万，
+ * 直接发给模型会让 collate 内存爆掉。这里按代理分数保留前 ``cap`` 个动作。
+ */
+export const MODEL_ACTION_CAP = 512;
+
+export function selectActionsForModel(
+  actions: readonly BridgeAction[],
+  cap: number = MODEL_ACTION_CAP,
+): { readonly subset: BridgeAction[]; readonly indexMap: number[] } {
+  if (actions.length <= cap) {
+    return {
+      subset: [...actions],
+      indexMap: actions.map((_, index) => index),
+    };
+  }
+  const scored = actions.map((action, index) => ({
+    index,
+    score: proxyScore(action),
+  }));
+  scored.sort((a, b) => b.score - a.score || a.index - b.index);
+  const keep = scored
+    .slice(0, cap)
+    .map((entry) => entry.index)
+    .sort((a, b) => a - b);
+  return {
+    subset: keep.map((index) => actions[index]),
+    indexMap: keep,
+  };
+}
+
 export function findActionIndex(
   actions: readonly BridgeAction[],
   key: string,

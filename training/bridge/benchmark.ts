@@ -11,6 +11,7 @@ import {
   ACTION_TYPE,
   canReveal,
   findActionIndex,
+  selectActionsForModel,
   toGameAction,
   type BridgeAction,
   type BridgePhase,
@@ -70,6 +71,7 @@ async function modelIndex(
   observation: BridgeObservation,
   modelUrl: string,
 ): Promise<number> {
+  const { subset, indexMap } = selectActionsForModel(observation.actions);
   const response = await fetch(modelUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -78,7 +80,7 @@ async function modelIndex(
       global: observation.global,
       cards: observation.cards,
       players: observation.players,
-      actions: observation.actions.map((action) => ({
+      actions: subset.map((action) => ({
         type: action.type,
         cards: action.cards,
         feats: action.feats,
@@ -92,23 +94,23 @@ async function modelIndex(
   }
   const payload = await response.json() as { policy?: number[] };
   const policy = payload.policy;
-  if (!Array.isArray(policy) || policy.length !== observation.actions.length) {
+  if (!Array.isArray(policy) || policy.length !== subset.length) {
     modelErrors += 1;
     throw new Error(
-      `model policy length mismatch: got ${policy?.length}, expected ${observation.actions.length}`,
+      `model policy length mismatch: got ${policy?.length}, expected ${subset.length}`,
     );
   }
   let bestIndex = -1;
   let bestValue = Number.NEGATIVE_INFINITY;
   for (let index = 0; index < policy.length; index += 1) {
-    if (!observation.actions[index].legal) continue;
+    if (!subset[index].legal) continue;
     const value = Number(policy[index]);
     if (Number.isFinite(value) && value > bestValue) {
       bestValue = value;
       bestIndex = index;
     }
   }
-  return bestIndex >= 0 ? bestIndex : 0;
+  return bestIndex >= 0 ? indexMap[bestIndex] ?? 0 : 0;
 }
 
 function actorFor(game: GameState): Seat | null {
