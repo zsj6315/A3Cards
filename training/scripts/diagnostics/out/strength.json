@@ -1,0 +1,8024 @@
+{
+  "summary": {
+    "games": 800,
+    "model_win_rate": 0.25875,
+    "baseline_win_rate": 0.32,
+    "model_avg_rank": 2.3725,
+    "baseline_avg_rank": 2.27875,
+    "model_avg_score_diff": -2.08875,
+    "baseline_avg_score_diff": -1.785,
+    "paired_better_tie_worse": [
+      216,
+      321,
+      263
+    ],
+    "sign_test_p": 0.03546168161774794,
+    "win_rate_delta": -0.06125,
+    "bootstrap_ci": [
+      -0.09875,
+      -0.02250000000000002
+    ]
+  },
+  "games": [
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -5,
+      "delta": -3
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 4,
+      "delta": 2
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 4,
+      "baseline_diff": 4,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 2,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed150.json",
+      "seed": 150,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 2,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 3,
+      "delta": 3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 4,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 3,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 3,
+      "baseline_diff": 4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -5,
+      "delta": -3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 5,
+      "baseline_diff": -3,
+      "delta": -3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -7,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 3,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -8,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -5,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 3,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 3,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 0,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -5,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -8,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 4,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 4,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 1,
+      "baseline_diff": -6,
+      "delta": -3
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seed777.json",
+      "seed": 777,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 6,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -8,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -6,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -5,
+      "baseline_diff": 4,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 4,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 3,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -5,
+      "baseline_diff": 2,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 11,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 4,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 3,
+      "baseline_diff": -5,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -5,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 2,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -8,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -6,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 3,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 3,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -5,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 3,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -5,
+      "baseline_diff": 3,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 4,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 4,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 22,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -7,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 2,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 3,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 3,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -7,
+      "baseline_diff": 1,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 0,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -6,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 4,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 5,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 33,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 4,
+      "baseline_diff": -3,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -5,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 3,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 3,
+      "baseline_diff": -6,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 4,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -5,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 1,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 44,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 2,
+      "baseline_diff": -5,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 0,
+      "baseline_diff": -6,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -6,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 0,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 2,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 1,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -8,
+      "baseline_diff": -8,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 2,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -3,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 5,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -5,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -6,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -1,
+      "baseline_diff": -1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -5,
+      "baseline_diff": 4,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -6,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 4,
+      "baseline_rank": 2,
+      "model_diff": -5,
+      "baseline_diff": -2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -1,
+      "baseline_diff": -5,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 4,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -2,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -6,
+      "baseline_diff": -5,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 1,
+      "model_diff": -5,
+      "baseline_diff": 0,
+      "delta": 3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 2,
+      "baseline_diff": -4,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 2,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 4,
+      "model_diff": -4,
+      "baseline_diff": -4,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 2,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 3,
+      "model_diff": -4,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -6,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 3,
+      "baseline_rank": 2,
+      "model_diff": -3,
+      "baseline_diff": -4,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 5,
+      "baseline_diff": 1,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -6,
+      "delta": -2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 0,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -5,
+      "baseline_diff": -6,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -1,
+      "baseline_diff": 1,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 2,
+      "model_diff": 0,
+      "baseline_diff": -1,
+      "delta": -1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -3,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 4,
+      "baseline_rank": 3,
+      "model_diff": -3,
+      "baseline_diff": -3,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 1,
+      "baseline_diff": -6,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 2,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 0,
+      "delta": 1
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -2,
+      "baseline_diff": 2,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 3,
+      "baseline_rank": 1,
+      "model_diff": -4,
+      "baseline_diff": 0,
+      "delta": 2
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 4,
+      "model_diff": 1,
+      "baseline_diff": -4,
+      "delta": -3
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 0,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 3,
+      "baseline_diff": 3,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 1,
+      "model_rank": 2,
+      "baseline_rank": 2,
+      "model_diff": -2,
+      "baseline_diff": -2,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 2,
+      "model_rank": 1,
+      "baseline_rank": 1,
+      "model_diff": 1,
+      "baseline_diff": 0,
+      "delta": 0
+    },
+    {
+      "file": "seeds11-55.json",
+      "seed": 55,
+      "seat": 3,
+      "model_rank": 1,
+      "baseline_rank": 3,
+      "model_diff": 0,
+      "baseline_diff": -4,
+      "delta": -2
+    }
+  ]
+}

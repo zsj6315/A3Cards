@@ -1,0 +1,656 @@
+{
+  "checkpoint": "training/runs/a3-ai-first-20261231-193111/best.pt",
+  "step": 150,
+  "action_cap_stats": {
+    "truncated_samples": 4,
+    "truncated_actions": 168406,
+    "max_actions_observed": 167960,
+    "kept_actions_total": 22903
+  },
+  "splits": {
+    "train": {
+      "samples": 3200,
+      "policy_top1": 0.7203125,
+      "policy_top2": 0.8878125,
+      "policy_top3": 0.948125,
+      "policy_top5": 0.9840625,
+      "policy_top10": 0.995,
+      "mean_teacher_prob": 0.6389208850347723,
+      "mean_top1_prob": 0.7541654403181747,
+      "mean_entropy": 0.6148233440378681,
+      "value_mae": 0.8660842342906108,
+      "value_pearson": 0.3223821322446679,
+      "value_auc": 0.6941512641162909,
+      "value_mean_pred": 0.6394594783479988,
+      "value_mean_true": 0.02875,
+      "score_mae": 0.46817936892002765,
+      "score_pearson": 0.40542115061258027,
+      "round_reward_mae": 0.18085750798229128,
+      "round_reward_pearson": 0.3825666578184719,
+      "step_reward_mae": 0.0794843483675686,
+      "step_reward_pearson": 0.16020098462408877,
+      "rank_acc": 0.3525,
+      "by_phase": {
+        "pick": {
+          "n": 90,
+          "top1": 0.6777777777777778,
+          "teacher_prob": 0.5134476976262199,
+          "entropy": 0.8749195588959588
+        },
+        "play": {
+          "n": 3054,
+          "top1": 0.7197118533071382,
+          "teacher_prob": 0.641560093553544,
+          "entropy": 0.6066275829407822
+        },
+        "return": {
+          "n": 47,
+          "top1": 0.7872340425531915,
+          "teacher_prob": 0.6388220583758084,
+          "entropy": 0.765057780720452
+        },
+        "reveal": {
+          "n": 9,
+          "top1": 1.0,
+          "teacher_prob": 0.9985974298583137,
+          "entropy": 0.010398513947923979
+        }
+      },
+      "play_breakdown": {
+        "n": 3054,
+        "teacher_plays": {
+          "n": 1540,
+          "top1": 0.6623376623376623,
+          "top2": 0.8564935064935065,
+          "top3": 0.9253246753246753,
+          "top5": 0.9733766233766233,
+          "teacher_prob": 0.5300894239477438,
+          "entropy": 0.9519191659224981,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.09675324675324676,
+          "on_error_teacher_control": 0.09471153681739591,
+          "on_error_model_control": 0.049865383533044504,
+          "on_error_teacher_struct": -0.10119230932054611,
+          "on_error_model_struct": -0.03242307695775078,
+          "on_error_teacher_size": 0.3100000031005878,
+          "on_error_model_size": 0.18384615687223582,
+          "on_error_teacher_prob": 0.19875907750952487
+        },
+        "teacher_passes": {
+          "n": 1514,
+          "top1": 0.7780713342140027,
+          "top2": 0.9187582562747688,
+          "top3": 0.9709379128137384,
+          "top5": 0.9940554821664465,
+          "teacher_prob": 0.7549450547113594,
+          "entropy": 0.25540628981539093,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.7780713342140027,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.13464285447705715,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.08184523798436635,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.29107143277568476,
+          "on_error_teacher_prob": 0.10363672878607065
+        },
+        "first_play_d4": {
+          "n": 46,
+          "top1": 0.2826086956521739,
+          "top2": 0.6521739130434783,
+          "top3": 0.8478260869565217,
+          "top5": 0.9782608695652174,
+          "teacher_prob": 0.3290885196107885,
+          "entropy": 0.6166105003541579,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.0,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.04545454455144478,
+          "on_error_teacher_struct": -0.21090909296816046,
+          "on_error_model_struct": -0.2424242403922659,
+          "on_error_teacher_size": 0.20000000298023224,
+          "on_error_model_size": 0.4969697061813239,
+          "on_error_teacher_prob": 0.08107611469247124
+        },
+        "model_pass_when_teacher_plays": {
+          "n": 149,
+          "top1": 0.0,
+          "top2": 0.7248322147651006,
+          "top3": 0.912751677852349,
+          "top5": 0.9932885906040269,
+          "teacher_prob": 0.21446376963949842,
+          "entropy": 1.144306416079502,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 1.0,
+          "on_error_teacher_control": 0.1623489899223283,
+          "on_error_model_control": 0.0,
+          "on_error_teacher_struct": -0.21033557449411225,
+          "on_error_model_struct": 0.0,
+          "on_error_teacher_size": 0.2644295332415792,
+          "on_error_model_size": 0.0,
+          "on_error_teacher_prob": 0.21446376963949842
+        },
+        "model_plays_when_teacher_passes": {
+          "n": 336,
+          "top1": 0.0,
+          "top2": 0.6339285714285714,
+          "top3": 0.8690476190476191,
+          "top5": 0.9732142857142857,
+          "teacher_prob": 0.10363672878607065,
+          "entropy": 0.6660842256664875,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.0,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.13464285447705715,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.08184523798436635,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.29107143277568476,
+          "on_error_teacher_prob": 0.10363672878607065
+        },
+        "by_action_count": [
+          {
+            "bucket": "1-5",
+            "n": 2222,
+            "top1": 0.77002700270027,
+            "teacher_prob": 0.7378935260315946,
+            "entropy": 0.3462695575668791
+          },
+          {
+            "bucket": "6-10",
+            "n": 477,
+            "top1": 0.6037735849056604,
+            "teacher_prob": 0.427433207583764,
+            "entropy": 1.0980834690092494
+          },
+          {
+            "bucket": "11-20",
+            "n": 284,
+            "top1": 0.5669014084507042,
+            "teacher_prob": 0.3318141716453296,
+            "entropy": 1.5180439581753502
+          },
+          {
+            "bucket": "21-50",
+            "n": 69,
+            "top1": 0.5217391304347826,
+            "teacher_prob": 0.30009708191231027,
+            "entropy": 1.7896423702654631
+          },
+          {
+            "bucket": "51-100",
+            "n": 2,
+            "top1": 1.0,
+            "teacher_prob": 0.44877372682094574,
+            "entropy": 2.4170295000076294
+          }
+        ],
+        "by_hand_size": [
+          {
+            "bucket": "<=2",
+            "n": 195,
+            "top1": 0.9076923076923077,
+            "teacher_prob": 0.8373888568188518,
+            "entropy": 0.3056096808077433
+          },
+          {
+            "bucket": "3-5",
+            "n": 579,
+            "top1": 0.7184801381692574,
+            "teacher_prob": 0.6587880033016886,
+            "entropy": 0.4972146433007635
+          },
+          {
+            "bucket": "6-9",
+            "n": 1043,
+            "top1": 0.7152444870565676,
+            "teacher_prob": 0.6191948544585516,
+            "entropy": 0.6535139148367332
+          },
+          {
+            "bucket": "10+",
+            "n": 1237,
+            "top1": 0.6944219886822959,
+            "teacher_prob": 0.6214835986426035,
+            "entropy": 0.665759465560052
+          }
+        ],
+        "by_passes_in_trick": [
+          {
+            "bucket": "0",
+            "n": 2029,
+            "top1": 0.6880236569738788,
+            "teacher_prob": 0.5862571244059657,
+            "entropy": 0.7522653337446867
+          },
+          {
+            "bucket": "1",
+            "n": 654,
+            "top1": 0.7629969418960245,
+            "teacher_prob": 0.729836028182469,
+            "entropy": 0.3534999864022119
+          },
+          {
+            "bucket": "2",
+            "n": 371,
+            "top1": 0.816711590296496,
+            "teacher_prob": 0.788399077793759,
+            "entropy": 0.2563484771593883
+          }
+        ],
+        "teacher_passes_teammate_lead": {
+          "n": 746,
+          "top1": 0.760053619302949,
+          "top2": 0.9115281501340483,
+          "top3": 0.9651474530831099,
+          "top5": 0.9919571045576407,
+          "teacher_prob": 0.7490618396219585,
+          "entropy": 0.2542973086787213,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.760053619302949,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.1310055839241217,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.07910614514817073,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.2949720716010259,
+          "on_error_teacher_prob": 0.11439111425837907
+        },
+        "teacher_passes_enemy_lead": {
+          "n": 418,
+          "top1": 0.7918660287081339,
+          "top2": 0.9234449760765551,
+          "top3": 0.9832535885167464,
+          "top5": 0.9976076555023924,
+          "teacher_prob": 0.7607318243283654,
+          "entropy": 0.2479724447514737,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.7918660287081339,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.14321838835275721,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.10551724086205165,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.3195402341327448,
+          "on_error_teacher_prob": 0.09988574211582027
+        },
+        "teacher_plays_teammate_lead": {
+          "n": 650,
+          "top1": 0.6476923076923077,
+          "top2": 0.8584615384615385,
+          "top3": 0.9338461538461539,
+          "top5": 0.9892307692307692,
+          "teacher_prob": 0.5495446547937508,
+          "entropy": 0.8709955355754265,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.15538461538461537,
+          "on_error_teacher_control": 0.09537117706213195,
+          "on_error_model_control": 0.033537117154317134,
+          "on_error_teacher_struct": -0.10000000233603357,
+          "on_error_model_struct": -0.004104803678250208,
+          "on_error_teacher_size": 0.23842795063054198,
+          "on_error_model_size": 0.11790393182283926,
+          "on_error_teacher_prob": 0.21345668955091956
+        },
+        "teacher_plays_enemy_lead": {
+          "n": 100,
+          "top1": 0.73,
+          "top2": 0.92,
+          "top3": 0.98,
+          "top5": 1.0,
+          "teacher_prob": 0.6346527851792052,
+          "entropy": 0.6891119288653136,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.16,
+          "on_error_teacher_control": 0.14888888556096289,
+          "on_error_model_control": 0.033703702950367224,
+          "on_error_teacher_struct": -0.1385185224590478,
+          "on_error_model_struct": -0.03407407427827517,
+          "on_error_teacher_size": 0.2074074104980186,
+          "on_error_model_size": 0.08888889021343654,
+          "on_error_teacher_prob": 0.25639587131984254
+        },
+        "teammate_lead_big_trick": {
+          "n": 59,
+          "top1": 0.7966101694915254,
+          "top2": 0.9152542372881356,
+          "top3": 0.9491525423728814,
+          "top5": 0.9830508474576272,
+          "teacher_prob": 0.7342045903205872,
+          "entropy": 0.4587175366231951,
+          "teacher_pass_rate": 0.7457627118644068,
+          "model_pass_rate": 0.7966101694915254,
+          "on_error_teacher_control": 0.18916666538765034,
+          "on_error_model_control": 0.07916666598369677,
+          "on_error_teacher_struct": -0.38333332786957425,
+          "on_error_model_struct": -0.08499999965230624,
+          "on_error_teacher_size": 0.6666666666666666,
+          "on_error_model_size": 0.4166666666666667,
+          "on_error_teacher_prob": 0.1265022282799085
+        }
+      }
+    },
+    "holdout": {
+      "samples": 800,
+      "policy_top1": 0.68875,
+      "policy_top2": 0.88125,
+      "policy_top3": 0.94,
+      "policy_top5": 0.98625,
+      "policy_top10": 0.995,
+      "mean_teacher_prob": 0.6260883855746215,
+      "mean_top1_prob": 0.7492866149544716,
+      "mean_entropy": 0.620724232547218,
+      "value_mae": 0.8815538989775814,
+      "value_pearson": 0.30195689476305204,
+      "value_auc": 0.6773464912280702,
+      "value_mean_pred": 0.6321695234742947,
+      "value_mean_true": 0.0025,
+      "score_mae": 0.46705743789148985,
+      "score_pearson": 0.377182065611583,
+      "round_reward_mae": 0.17881591376848519,
+      "round_reward_pearson": 0.4067843061932137,
+      "step_reward_mae": 0.07879208234360703,
+      "step_reward_pearson": 0.1515347419747992,
+      "rank_acc": 0.3275,
+      "by_phase": {
+        "pick": {
+          "n": 22,
+          "top1": 0.5909090909090909,
+          "teacher_prob": 0.49968148293820297,
+          "entropy": 0.9246204576709054
+        },
+        "play": {
+          "n": 763,
+          "top1": 0.6933158584534731,
+          "teacher_prob": 0.6318155407134614,
+          "entropy": 0.6055740373340944
+        },
+        "return": {
+          "n": 13,
+          "top1": 0.6153846153846154,
+          "teacher_prob": 0.5232313258143572,
+          "entropy": 1.0884168308514814
+        },
+        "reveal": {
+          "n": 2,
+          "top1": 0.5,
+          "teacher_prob": 0.500225517549552,
+          "entropy": 0.017663341015577316
+        }
+      },
+      "play_breakdown": {
+        "n": 763,
+        "teacher_plays": {
+          "n": 374,
+          "top1": 0.6363636363636364,
+          "top2": 0.8449197860962567,
+          "top3": 0.9144385026737968,
+          "top5": 0.9786096256684492,
+          "teacher_prob": 0.5279353526431786,
+          "entropy": 0.9342842125881683,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.11497326203208556,
+          "on_error_teacher_control": 0.10227941006750745,
+          "on_error_model_control": 0.03963235206902027,
+          "on_error_teacher_struct": -0.08808823683134773,
+          "on_error_model_struct": -0.020735294202013928,
+          "on_error_teacher_size": 0.30147059130318027,
+          "on_error_model_size": 0.17058823805521517,
+          "on_error_teacher_prob": 0.20979559412936558
+        },
+        "teacher_passes": {
+          "n": 389,
+          "top1": 0.7480719794344473,
+          "top2": 0.9254498714652957,
+          "top3": 0.9691516709511568,
+          "top5": 0.9974293059125964,
+          "teacher_prob": 0.7316900660046843,
+          "entropy": 0.28953906163994636,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.7480719794344473,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.15234693561737633,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.1046938777958252,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.30408163627191465,
+          "on_error_teacher_prob": 0.11970856351473806
+        },
+        "first_play_d4": {
+          "n": 13,
+          "top1": 0.5384615384615384,
+          "top2": 0.8461538461538461,
+          "top3": 1.0,
+          "top5": 1.0,
+          "teacher_prob": 0.5675219185650349,
+          "entropy": 0.38030631388895786,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.0,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.0,
+          "on_error_teacher_struct": -0.18333333730697632,
+          "on_error_model_struct": -0.18999999885757765,
+          "on_error_teacher_size": 0.20000000298023224,
+          "on_error_model_size": 0.43333334227403003,
+          "on_error_teacher_prob": 0.08510902089377244
+        },
+        "model_pass_when_teacher_plays": {
+          "n": 43,
+          "top1": 0.0,
+          "top2": 0.7209302325581395,
+          "top3": 0.8837209302325582,
+          "top5": 1.0,
+          "teacher_prob": 0.22757910677166873,
+          "entropy": 1.0626395039780194,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 1.0,
+          "on_error_teacher_control": 0.17930232261329196,
+          "on_error_model_control": 0.0,
+          "on_error_teacher_struct": -0.20744186362554862,
+          "on_error_model_struct": 0.0,
+          "on_error_teacher_size": 0.27441860770070275,
+          "on_error_model_size": 0.0,
+          "on_error_teacher_prob": 0.22757910677166873
+        },
+        "model_plays_when_teacher_passes": {
+          "n": 98,
+          "top1": 0.0,
+          "top2": 0.7040816326530612,
+          "top3": 0.8775510204081632,
+          "top5": 0.9897959183673469,
+          "teacher_prob": 0.11970856351473806,
+          "entropy": 0.7054194694727051,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.0,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.15234693561737633,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.1046938777958252,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.30408163627191465,
+          "on_error_teacher_prob": 0.11970856351473806
+        },
+        "by_action_count": [
+          {
+            "bucket": "1-5",
+            "n": 559,
+            "top1": 0.7567084078711985,
+            "teacher_prob": 0.725058108255807,
+            "entropy": 0.3528282254324536
+          },
+          {
+            "bucket": "6-10",
+            "n": 133,
+            "top1": 0.5639097744360902,
+            "teacher_prob": 0.4133884825768243,
+            "entropy": 1.1481439399539977
+          },
+          {
+            "bucket": "11-20",
+            "n": 63,
+            "top1": 0.4444444444444444,
+            "teacher_prob": 0.3121622729665851,
+            "entropy": 1.54852404268015
+          },
+          {
+            "bucket": "21-50",
+            "n": 6,
+            "top1": 0.3333333333333333,
+            "teacher_prob": 0.22034604289607765,
+            "entropy": 1.7129409114519756
+          },
+          {
+            "bucket": "51-100",
+            "n": 2,
+            "top1": 0.5,
+            "teacher_prob": 0.3994037061929703,
+            "entropy": 2.142104148864746
+          }
+        ],
+        "by_hand_size": [
+          {
+            "bucket": "<=2",
+            "n": 44,
+            "top1": 0.9090909090909091,
+            "teacher_prob": 0.8894535472447221,
+            "entropy": 0.20054307478395375
+          },
+          {
+            "bucket": "3-5",
+            "n": 140,
+            "top1": 0.7357142857142858,
+            "teacher_prob": 0.6436233209113458,
+            "entropy": 0.5885147880230631
+          },
+          {
+            "bucket": "6-9",
+            "n": 257,
+            "top1": 0.7159533073929961,
+            "teacher_prob": 0.6058441524598602,
+            "entropy": 0.6375333462272869
+          },
+          {
+            "bucket": "10+",
+            "n": 322,
+            "top1": 0.6273291925465838,
+            "teacher_prob": 0.612205246508791,
+            "entropy": 0.6428290524589395
+          }
+        ],
+        "by_passes_in_trick": [
+          {
+            "bucket": "0",
+            "n": 492,
+            "top1": 0.6849593495934959,
+            "teacher_prob": 0.587561523328735,
+            "entropy": 0.7564139127356523
+          },
+          {
+            "bucket": "1",
+            "n": 173,
+            "top1": 0.7109826589595376,
+            "teacher_prob": 0.7062285109557686,
+            "entropy": 0.33342195269947794
+          },
+          {
+            "bucket": "2",
+            "n": 98,
+            "top1": 0.7040816326530612,
+            "teacher_prob": 0.7226270988906677,
+            "entropy": 0.3287280367649331
+          }
+        ],
+        "teacher_passes_teammate_lead": {
+          "n": 200,
+          "top1": 0.765,
+          "top2": 0.935,
+          "top3": 0.965,
+          "top5": 1.0,
+          "teacher_prob": 0.7311496925493702,
+          "entropy": 0.29489154405891893,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.765,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.14319148631964593,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.0936170203730147,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.3021276634424291,
+          "on_error_teacher_prob": 0.11002634503343638
+        },
+        "teacher_passes_enemy_lead": {
+          "n": 98,
+          "top1": 0.7346938775510204,
+          "top2": 0.9183673469387755,
+          "top3": 0.9693877551020408,
+          "top5": 0.9897959183673469,
+          "teacher_prob": 0.7411403380695503,
+          "entropy": 0.28314122762911176,
+          "teacher_pass_rate": 1.0,
+          "model_pass_rate": 0.7346938775510204,
+          "on_error_teacher_control": 0.0,
+          "on_error_model_control": 0.15384615090890572,
+          "on_error_teacher_struct": 0.0,
+          "on_error_model_struct": -0.11846153925244625,
+          "on_error_teacher_size": 0.0,
+          "on_error_model_size": 0.3076923111310372,
+          "on_error_teacher_prob": 0.13355195690662816
+        },
+        "teacher_plays_teammate_lead": {
+          "n": 150,
+          "top1": 0.6,
+          "top2": 0.8333333333333334,
+          "top3": 0.92,
+          "top5": 1.0,
+          "teacher_prob": 0.5026616152670855,
+          "entropy": 0.9323008881012599,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.16,
+          "on_error_teacher_control": 0.11399999829009175,
+          "on_error_model_control": 0.035999999226381384,
+          "on_error_teacher_struct": -0.1003333350022634,
+          "on_error_model_struct": -0.009333333497246106,
+          "on_error_teacher_size": 0.26333333626389505,
+          "on_error_model_size": 0.13333333507180214,
+          "on_error_teacher_prob": 0.20132485169839734
+        },
+        "teacher_plays_enemy_lead": {
+          "n": 34,
+          "top1": 0.5882352941176471,
+          "top2": 0.8823529411764706,
+          "top3": 0.9117647058823529,
+          "top5": 1.0,
+          "teacher_prob": 0.59290386320037,
+          "entropy": 0.6524389494648751,
+          "teacher_pass_rate": 0.0,
+          "model_pass_rate": 0.29411764705882354,
+          "on_error_teacher_control": 0.13785713977579558,
+          "on_error_model_control": 0.03999999910593033,
+          "on_error_teacher_struct": -0.1585714319454772,
+          "on_error_model_struct": -0.014285713966403688,
+          "on_error_teacher_size": 0.22857143197740828,
+          "on_error_model_size": 0.07142857249294009,
+          "on_error_teacher_prob": 0.25613295872296604
+        },
+        "teammate_lead_big_trick": {
+          "n": 25,
+          "top1": 0.76,
+          "top2": 0.92,
+          "top3": 1.0,
+          "top5": 1.0,
+          "teacher_prob": 0.7614048114418983,
+          "entropy": 0.3707807326316834,
+          "teacher_pass_rate": 0.8,
+          "model_pass_rate": 0.84,
+          "on_error_teacher_control": 0.21833333683510622,
+          "on_error_model_control": 0.06500000009934108,
+          "on_error_teacher_struct": -0.2866666615009308,
+          "on_error_model_struct": -0.23333333432674408,
+          "on_error_teacher_size": 0.6666666666666666,
+          "on_error_model_size": 0.5,
+          "on_error_teacher_prob": 0.167932973553737
+        }
+      }
+    }
+  }
+}
