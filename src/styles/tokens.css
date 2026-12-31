@@ -1,0 +1,65 @@
+/* 设计 token：所有颜色 / 间距 / 圆角 / 字号 / 动效时长的唯一来源。 */
+
+:root {
+  color-scheme: dark;
+
+  /* 底色与层级 */
+  --bg: #12141a;
+  --bg-elev: #171a21;
+  --panel: #1c2029;
+  --panel-2: #222735;
+  --line: #2a3040;
+  --line-strong: #3a4256;
+
+  /* 文字 */
+  --text: #e9edf5;
+  --text-dim: #9aa4b8;
+  --text-faint: #6d768a;
+
+  /* 单一强调色 + 语义色 */
+  --accent: #5b8cff;
+  --accent-ink: #0b1020;
+  --accent-soft: rgba(91, 140, 255, 0.16);
+  --accent-line: rgba(91, 140, 255, 0.42);
+  --danger: #e05f5f;
+  --danger-soft: rgba(224, 95, 95, 0.14);
+  --ok: #52b07c;
+  --warn: #d9a441;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* 圆角 */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --radius-pill: 999px;
+
+  /* 字号 */
+  --font-xs: 11.5px;
+  --font-s: 12.5px;
+  --font-m: 14px;
+  --font-l: 17px;
+  --font-xl: 22px;
+
+  /* 动效 */
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --dur-slow: 340ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* 阴影 */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.42);
+
+  /* 牌 */
+  --card-radius: 7px;
+  --card-back-a: #2b3550;
+  --card-back-b: #222a41;
+  --card-edge: rgba(255, 255, 255, 0.14);
+}

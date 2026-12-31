@@ -1,22 +1,23 @@
 import { useState } from 'react';
-import type { RoomSystem } from './useRoomSystem';
-import type { RoomVisibility, User } from './types';
+import type { JSX } from 'react';
+import type { RoomSystem } from '../online/useRoomSystem';
+import type { RoomVisibility, User } from '../online/types';
 
 const DEFAULT_TARGET = 15;
 
-export function Lobby({
+export function LobbyScreen({
   user,
   system,
   onEnterRoom,
   onPractice,
   onLogout,
 }: {
-  user: User;
-  system: RoomSystem;
-  onEnterRoom: () => void;
-  onPractice: () => void;
-  onLogout: () => void;
-}) {
+  readonly user: User;
+  readonly system: RoomSystem;
+  readonly onEnterRoom: () => void;
+  readonly onPractice: () => void;
+  readonly onLogout: () => void;
+}): JSX.Element {
   const [roomName, setRoomName] = useState('');
   const [visibility, setVisibility] = useState<RoomVisibility>('public');
   const [code, setCode] = useState('');
@@ -44,36 +45,37 @@ export function Lobby({
 
   return (
     <div className="lobby-screen">
-      <header className="online-header">
-        <div>
-          <p className="eyebrow">A3 CARDS</p>
+      <header className="lobby-header">
+        <div className="lobby-head">
+          <p className="lobby-eyebrow">A3 CARDS</p>
           <h1>游戏大厅</h1>
           <p className="subtle">联机牌局已接入：创建或加入房间后即可开始。</p>
         </div>
-        <div className="guest-card">
-          <span className="avatar">{user.displayName.slice(0, 1)}</span>
-          <div>
+
+        <div className="panel lobby-user">
+          <span className="lobby-avatar">{user.displayName.slice(0, 1)}</span>
+          <div className="lobby-user-text">
             <strong>{user.displayName}</strong>
-            <span>@{user.username}</span>
-            <span className={system.connected ? 'online-dot on' : 'online-dot'}>
-              {system.connected ? '房间服务已连接' : '正在连接房间服务'}
-            </span>
+            <span className="subtle">@{user.username}</span>
           </div>
-          <button type="button" className="ghost small" onClick={onLogout}>
+          <span className={system.connected ? 'lobby-conn is-on' : 'lobby-conn'}>
+            {system.connected ? '房间服务已连接' : '正在连接房间服务'}
+          </span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onLogout}>
             退出登录
           </button>
         </div>
       </header>
 
       {system.error && (
-        <div className="online-error">
+        <div className="scr-alert">
           <span>{system.error}</span>
-          <button type="button" className="ghost" onClick={system.clearError}>关闭</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={system.clearError}>关闭</button>
         </div>
       )}
 
       {current && (current.youActive || current.youReserved) && (
-        <div className="room-return-banner">
+        <div className="lobby-return">
           <div>
             <strong>房间 {current.code}</strong>
             <span>
@@ -82,7 +84,7 @@ export function Lobby({
                 : '你仍在这个房间里。'}
             </span>
           </div>
-          <button type="button" className="primary" onClick={() => void rejoin()}>
+          <button type="button" className="btn btn-primary" onClick={() => void rejoin()}>
             返回房间
           </button>
         </div>
@@ -90,7 +92,7 @@ export function Lobby({
 
       <div className="lobby-grid">
         <section className="panel">
-          <div className="panel-heading">
+          <div className="panel-head">
             <h2>创建房间</h2>
             <span className="chip">房主可调整 AI 座位</span>
           </div>
@@ -115,20 +117,20 @@ export function Lobby({
           </label>
           <button
             type="button"
-            className="primary wide"
+            className="btn btn-primary btn-wide"
             disabled={system.busy}
             onClick={() => void create()}
           >
             创建并进入房间
           </button>
-          <p className="form-hint">
+          <p className="hint lobby-note">
             默认目标分 15，进入房间后由房主在 15 / 20 / 25 / 30 中调整。
             房间码会显示在房间内；隐私房间不会出现在下方列表。
           </p>
         </section>
 
         <section className="panel">
-          <div className="panel-heading">
+          <div className="panel-head">
             <h2>加入房间</h2>
             <span className="chip">公开/隐私都可以</span>
           </div>
@@ -146,21 +148,21 @@ export function Lobby({
           </label>
           <button
             type="button"
-            className="primary wide"
+            className="btn btn-primary btn-wide"
             disabled={system.busy}
             onClick={() => void join(code)}
           >
             通过房间码加入
           </button>
-          <p className="form-hint">私密房间不会出现在大厅，但仍可通过房间码加入。</p>
-          <button type="button" className="secondary wide" onClick={onPractice}>
+          <p className="hint lobby-note">私密房间不会出现在大厅，但仍可通过房间码加入。</p>
+          <button type="button" className="btn btn-wide" onClick={onPractice}>
             单机练习
           </button>
         </section>
       </div>
 
-      <section className="panel room-list-panel">
-        <div className="panel-heading">
+      <section className="panel lobby-list">
+        <div className="panel-head">
           <h2>公开房间</h2>
           <span className="chip">{state?.lobby.rooms.length ?? 0} 个</span>
         </div>
@@ -168,32 +170,32 @@ export function Lobby({
         {state && state.lobby.rooms.length === 0 && (
           <p className="subtle">暂时没有公开房间，创建一个或使用房间码加入。</p>
         )}
-        <div className="room-list">
+        <div className="lobby-rooms">
           {state?.lobby.rooms.map((room) => (
-            <article key={room.code} className="room-card">
-              <div className="room-card-top">
+            <article key={room.code} className="lobby-room">
+              <div className="lobby-room-top">
                 <div>
-                  <strong>{room.name}</strong>
-                  <span className="mono">{room.code}</span>
+                  <strong className="lobby-room-name">{room.name}</strong>
+                  <span className="lobby-room-code">{room.code}</span>
                 </div>
-                <span className={`status ${room.status}`}>
+                <span className={room.status === 'playing' ? 'chip chip-accent' : 'chip'}>
                   {room.status === 'waiting' ? '等待中' : '对局中'}
                 </span>
               </div>
-              <div className="room-card-meta">
+              <div className="lobby-room-meta">
                 <span>房主 {room.hostName ?? '暂无'}</span>
                 <span>{room.humans} 真人 · {room.ai} AI</span>
                 <span>目标 {room.target} 分</span>
               </div>
-              <div className="room-card-bottom">
-                <span className="seat-pips" aria-label={`${room.filled} / 4 座位`}>
+              <div className="lobby-room-bottom">
+                <span className="lobby-pips" aria-label={`${room.filled} / 4 座位`}>
                   {[0, 1, 2, 3].map((index) => (
-                    <i key={index} className={index < room.filled ? 'filled' : ''} />
+                    <i key={index} className={index < room.filled ? 'is-filled' : ''} />
                   ))}
                 </span>
                 <button
                   type="button"
-                  className="secondary"
+                  className="btn btn-sm"
                   disabled={system.busy || room.status !== 'waiting'}
                   onClick={() => void join(room.code)}
                 >

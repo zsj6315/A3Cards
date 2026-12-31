@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import type { AuthSystem } from './useAuth';
+import type { JSX } from 'react';
+import type { AuthSystem } from '../online/useAuth';
+import './screens.css';
 
-export function Auth({ auth }: { auth: AuthSystem }) {
+export function AuthScreen({ auth }: { auth: AuthSystem }): JSX.Element {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -19,7 +21,7 @@ export function Auth({ auth }: { auth: AuthSystem }) {
     <div className="auth-screen">
       <div className="auth-card">
         <div className="auth-brand">
-          <p className="eyebrow">A3 CARDS</p>
+          <p className="auth-eyebrow">A3 CARDS</p>
           <h1>登录后进入大厅</h1>
           <p className="subtle">4 人长局 · 真人联机 · AI 补位</p>
         </div>
@@ -27,14 +29,14 @@ export function Auth({ auth }: { auth: AuthSystem }) {
         <div className="auth-tabs">
           <button
             type="button"
-            className={mode === 'login' ? 'on' : ''}
+            className={mode === 'login' ? 'btn btn-on' : 'btn'}
             onClick={() => setMode('login')}
           >
             登录
           </button>
           <button
             type="button"
-            className={mode === 'register' ? 'on' : ''}
+            className={mode === 'register' ? 'btn btn-on' : 'btn'}
             onClick={() => setMode('register')}
           >
             注册
@@ -42,9 +44,9 @@ export function Auth({ auth }: { auth: AuthSystem }) {
         </div>
 
         {auth.error && (
-          <div className="online-error auth-error">
+          <div className="scr-alert">
             <span>{auth.error}</span>
-            <button type="button" className="ghost" onClick={auth.clearError}>关闭</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={auth.clearError}>关闭</button>
           </div>
         )}
 
@@ -88,14 +90,14 @@ export function Auth({ auth }: { auth: AuthSystem }) {
 
         <button
           type="button"
-          className="primary wide auth-submit"
+          className="btn btn-primary btn-wide auth-submit"
           disabled={auth.busy}
           onClick={() => void submit()}
         >
           {auth.busy ? '请稍候…' : mode === 'login' ? '登录' : '注册并登录'}
         </button>
 
-        <p className="form-hint">
+        <p className="hint auth-note">
           密码使用 scrypt 哈希保存；登录状态通过 HttpOnly Cookie 维持。
         </p>
       </div>

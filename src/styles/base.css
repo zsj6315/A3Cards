@@ -1,0 +1,238 @@
+/* 基础层：reset + 通用控件（按钮 / 面板 / 表单 / 标签）。 */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font-m)/1.5 system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  font-size: var(--font-xl);
+}
+
+h2 {
+  font-size: var(--font-l);
+}
+
+h3 {
+  font-size: var(--font-m);
+}
+
+p {
+  margin: 0;
+}
+
+/* ---------- 启动 / 全屏容器 ---------- */
+
+.boot {
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  text-align: center;
+}
+
+.eyebrow {
+  color: var(--text-dim);
+  font-size: var(--font-xs);
+  letter-spacing: 0.16em;
+}
+
+/* ---------- 页面级容器 ---------- */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.screen-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.table-host {
+  height: 100%;
+  min-height: 0;
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: var(--font-m);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: #293040;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #6f9aff;
+}
+
+.btn-danger {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+  color: #f2a3a3;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.btn-sm {
+  min-height: 26px;
+  padding: 0 var(--space-2);
+  font-size: var(--font-s);
+}
+
+.btn-wide {
+  width: 100%;
+}
+
+.btn-on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* ---------- 面板 / 表单 ---------- */
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+  padding: var(--space-4);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.field > span {
+  color: var(--text-dim);
+  font-size: var(--font-s);
+}
+
+input,
+select {
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg-elev);
+  color: var(--text);
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent-line);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--panel-2);
+  color: var(--text-dim);
+  font-size: var(--font-xs);
+}
+
+.chip-accent {
+  background: var(--accent-soft);
+  color: #b9ccff;
+}
+
+.subtle {
+  color: var(--text-dim);
+  font-size: var(--font-s);
+}
+
+.hint {
+  color: var(--text-faint);
+  font-size: var(--font-s);
+}
+
+.scroll-area {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
