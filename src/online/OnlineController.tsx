@@ -223,6 +223,11 @@ export function OnlineController({
     interaction.pointerEnter(cardId);
   }, [interaction]);
 
+  // 触屏/笔没有 pointerenter，改由 CardLayer 按坐标命中后回调。
+  const handlePointerMove = useCallback((cardId: string | null): void => {
+    interaction.pointerMove(cardId);
+  }, [interaction]);
+
   const handlePointerUp = useCallback((): void => {
     interaction.pointerUp();
     window.setTimeout(() => {
@@ -627,6 +632,7 @@ export function OnlineController({
         onCardClick={handleCardClick}
         onHandPointerDown={handlePointerDown}
         onHandPointerEnter={handlePointerEnter}
+        onHandPointerMove={handlePointerMove}
         onHandPointerUp={handlePointerUp}
       />
 

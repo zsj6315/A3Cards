@@ -18,6 +18,8 @@ export interface TableProps {
   onCardClick?: (cardId: string) => void;
   onHandPointerDown?: (cardId: string, event: React.PointerEvent) => void;
   onHandPointerEnter?: (cardId: string) => void;
+  /** 触屏/笔的坐标命中回调：指针下没有手牌时传 null。 */
+  onHandPointerMove?: (cardId: string | null) => void;
   onHandPointerUp?: () => void;
   preview?: CardPreview | null;
 }
@@ -35,6 +37,7 @@ export function Table({
   onCardClick,
   onHandPointerDown,
   onHandPointerEnter,
+  onHandPointerMove,
   onHandPointerUp,
   preview,
 }: TableProps) {
@@ -76,6 +79,7 @@ export function Table({
                 onCardClick={onCardClick}
                 onHandPointerDown={onHandPointerDown}
                 onHandPointerEnter={onHandPointerEnter}
+                onHandPointerMove={onHandPointerMove}
                 onHandPointerUp={onHandPointerUp}
                 preview={preview}
               />

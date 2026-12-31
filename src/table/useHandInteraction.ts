@@ -11,6 +11,8 @@ export interface HandInteraction {
   readonly dragging: boolean;
   readonly startPointerDown: (cardId: string, event?: React.PointerEvent) => void;
   readonly pointerEnter: (cardId: string) => void;
+  /** 坐标命中结果（触屏用），null 表示指针下没有手牌。 */
+  readonly pointerMove: (cardId: string | null) => void;
   readonly pointerUp: () => void;
 }
 
@@ -61,5 +63,11 @@ export function useHandInteraction(): HandInteraction {
     });
   }, []);
 
-  return { range, dragging, startPointerDown, pointerEnter, pointerUp };
+  // 触屏/笔没有 pointerenter（隐式指针捕获），改由调用方用坐标命中后喂进来。
+  const pointerMove = useCallback((cardId: string | null) => {
+    if (cardId === null) return;
+    pointerEnter(cardId);
+  }, [pointerEnter]);
+
+  return { range, dragging, startPointerDown, pointerEnter, pointerMove, pointerUp };
 }

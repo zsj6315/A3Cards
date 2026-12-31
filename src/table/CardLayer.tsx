@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Card as MotionCard } from 'card-motion';
 import { enterPlacement, type LayoutResult } from './layout';
 import { SUIT_SYMBOL, type TableView } from './view';
@@ -15,6 +16,8 @@ export interface CardLayerProps {
   onCardClick?: (cardId: string) => void;
   onHandPointerDown?: (cardId: string, event: React.PointerEvent) => void;
   onHandPointerEnter?: (cardId: string) => void;
+  /** 触屏/笔的坐标命中回调：指针下没有手牌时传 null。 */
+  onHandPointerMove?: (cardId: string | null) => void;
   onHandPointerUp?: () => void;
   preview?: CardPreview | null;
 }
@@ -29,11 +32,24 @@ export function CardLayer({
   onCardClick,
   onHandPointerDown,
   onHandPointerEnter,
+  onHandPointerMove,
   onHandPointerUp,
   preview,
 }: CardLayerProps) {
   const [entered, setEntered] = useState<ReadonlySet<string>>(new Set());
   const frame = useRef(0);
+
+  // 触屏/笔：隐式指针捕获让其它牌收不到 pointerenter，只能按坐标命中。
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    if (!onHandPointerMove || event.pointerType === 'mouse') return;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const node = hit instanceof Element ? hit.closest('[data-card-id]') : null;
+    if (!(node instanceof HTMLElement) || node.dataset.zone !== 'hand') {
+      onHandPointerMove(null);
+      return;
+    }
+    onHandPointerMove(node.dataset.cardId ?? null);
+  };
 
   useEffect(() => {
     cancelAnimationFrame(frame.current);
@@ -53,7 +69,7 @@ export function CardLayer({
   }, [view.cards]);
 
   return (
-    <div className="card-layer">
+    <div className="card-layer" onPointerMove={onHandPointerMove ? handlePointerMove : undefined}>
       {view.cards.map((card) => {
         if (card.hidden) return null;
         const placement = result.placements.get(card.id);

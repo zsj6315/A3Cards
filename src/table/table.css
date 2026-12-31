@@ -47,6 +47,14 @@
   will-change: transform;
 }
 
+/* 手牌要自己处理拖动：禁止浏览器手势与文本选择，否则触屏拖动会被 pointercancel 打断。 */
+.tc[data-zone='hand'] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .tc.is-forbidden {
   opacity: 0.5;
   filter: saturate(0.5);

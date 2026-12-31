@@ -706,13 +706,25 @@ export function PracticeController({ onExit }: { onExit: () => void }): JSX.Elem
     dragRef.current = null;
   }, [interaction]);
 
+  // 触屏/笔没有 pointerenter，改由 CardLayer 按坐标命中后回调。
+  const handlePointerMove = useCallback((cardId: string | null): void => {
+    if (cardId === null) return;
+    handlePointerEnter(cardId);
+  }, [handlePointerEnter]);
+
   useEffect(() => {
     const onPointerUp = (): void => {
       interaction.pointerUp();
       dragRef.current = null;
     };
     window.addEventListener('pointerup', onPointerUp);
-    return () => window.removeEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('blur', onPointerUp);
+    return () => {
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('blur', onPointerUp);
+    };
   }, [interaction]);
 
   const chooseSort = (mode: SortMode): void => {
@@ -1403,6 +1415,7 @@ export function PracticeController({ onExit }: { onExit: () => void }): JSX.Elem
         onCardClick={handleCardClick}
         onHandPointerDown={handlePointerDown}
         onHandPointerEnter={handlePointerEnter}
+        onHandPointerMove={handlePointerMove}
         onHandPointerUp={handlePointerUp}
       />
     </div>
