@@ -262,7 +262,12 @@ async function handleApi(request, response, url) {
 
   const match = url.pathname.match(/^\/api\/rooms\/([^/]+)(?:\/([a-z-]+))?$/);
   if (!match) throw new HttpError(404, '接口不存在');
-  const code = decodeURIComponent(match[1]).toUpperCase();
+  let code;
+  try {
+    code = decodeURIComponent(match[1]).toUpperCase();
+  } catch {
+    throw new HttpError(404, '房间不存在');
+  }
   const action = match[2] ?? '';
   const room = findRoom(code);
   if (!room) throw new HttpError(404, '房间不存在');
@@ -323,7 +328,8 @@ function serveStatic(request, response, pathname) {
   }
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const target = path.resolve(DIST, relative);
-  if (!target.startsWith(DIST) || !existsSync(target) || !statSync(target).isFile()) {
+  const inside = target === DIST || target.startsWith(DIST + path.sep);
+  if (!inside || !existsSync(target) || !statSync(target).isFile()) {
     const fallback = path.join(DIST, 'index.html');
     if (!existsSync(fallback)) {
       response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

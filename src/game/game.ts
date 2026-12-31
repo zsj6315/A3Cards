@@ -1,4 +1,4 @@
-﻿import { createDeck, DECK, type Card } from './cards';
+﻿import { createDeck, DECK, findCard, type Card } from './cards';
 import {
   createRound,
   pass as passRound,
@@ -131,6 +131,16 @@ export function startRound(
     const applied = applyTribute(hands, state.previousResult);
     if (applied) {
       round = withHands(round, applied.hands);
+
+      const holder = findCard(applied.hands, '4', 'D');
+      if (holder && holder.seat !== round.turn) {
+        round = {
+          ...round,
+          turn: holder.seat as Seat,
+          trick: { ...round.trick, leader: holder.seat as Seat },
+        };
+      }
+
 
       const pendingReturn: Record<number, number> = {};
       for (const [seat, cardsReceived] of applied.received) {

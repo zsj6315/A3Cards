@@ -545,7 +545,10 @@ function maybeAdvanceSetup(room) {
 function revealInConfirm(room, seat) {
   if (!room.game || !room.setup || room.setup.phase !== 'confirm') return;
   const result = applyGameAction(room.game, { type: 'REVEAL', player: seat });
-  if (!result.ok) return;
+  if (!result.ok) {
+    console.warn(`[game] reveal rejected in ${room.code}: ${result.error}`);
+    return;
+  }
   room.game = result.state;
   touchRoom(room);
 }
@@ -957,7 +960,11 @@ function autoAction(room, actor) {
       if (game.round?.trick.lastPlay) {
         action = { type: 'PASS', player: actor };
       } else {
-        const card = game.round?.players[actor].hand[0];
+        const hand = game.round?.players[actor].hand ?? [];
+        const mustLeadFour = Boolean(game.round && !game.round.firstPlayMade);
+        const card = mustLeadFour
+          ? hand.find((item) => item.rank === '4' && item.suit === 'D') ?? hand[0]
+          : hand[0];
         if (card) action = { type: 'PLAY', player: actor, cards: [card.id] };
       }
     }
@@ -977,10 +984,16 @@ function autoAction(room, actor) {
     : null;
   const result = applyGameAction(game, action);
   if (!result.ok) {
+    room.autoFailures = (room.autoFailures ?? 0) + 1;
     console.error(`[game] auto action failed in ${room.code}: ${result.error}`);
-    scheduleGame(room);
+    if (room.autoFailures < 3) {
+      scheduleGame(room);
+    } else {
+      console.error(`[game] ${room.code}: giving up after ${room.autoFailures} failed auto actions`);
+    }
     return;
   }
+  room.autoFailures = 0;
   room.game = result.state;
   if (returnCards.length > 0) recordReturned(room, actor, returnCards);
   if (pickCard) recordPicked(room, actor, [pickCard]);
