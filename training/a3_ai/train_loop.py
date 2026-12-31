@@ -92,6 +92,41 @@ def _sample_batch(
     return rng.sample(bucket, take)
 
 
+def _phase_weights(
+    train_groups: dict[Phase, list[SelfPlaySample]],
+    min_share: float,
+) -> list[float]:
+    """按样本数给相位加权，并保证每个相位至少占 ``min_share``。"""
+
+    total = sum(len(group) for group in train_groups.values())
+    if total <= 0:
+        return [1.0 for _ in train_groups]
+    return [
+        len(group) / total + min_share
+        for group in train_groups.values()
+    ]
+
+
+def _scheduled_lr(
+    base_lr: float,
+    step: int,
+    max_steps: int,
+    warmup_steps: int,
+    schedule: str,
+    min_lr_ratio: float,
+) -> float:
+    """Warmup + cosine 衰减；constant 时只做 warmup。"""
+
+    if warmup_steps > 0 and step <= warmup_steps:
+        return base_lr * step / warmup_steps
+    if schedule != "cosine" or max_steps <= warmup_steps:
+        return base_lr
+    progress = (step - warmup_steps) / max(1, max_steps - warmup_steps)
+    progress = min(1.0, max(0.0, progress))
+    cosine = 0.5 * (1.0 + np.cos(np.pi * progress))
+    return base_lr * (min_lr_ratio + (1.0 - min_lr_ratio) * cosine)
+
+
 def _save_checkpoint(
     path: Path,
     model: A3PolicyValueNet,
@@ -208,6 +243,7 @@ def train_from_config(config_path: str | Path, *, keep_dashboard: bool = False) 
         phase: _action_buckets(group, bucket_size)
         for phase, group in train_groups.items()
     }
+    phase_weights = _phase_weights(train_groups, config.training.phase_min_share)
     holdout_samples.sort(key=lambda sample: len(sample.observation.actions))
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -314,6 +350,7 @@ def train_from_config(config_path: str | Path, *, keep_dashboard: bool = False) 
         target_value=config.training.target_metric_value,
     )
     learning_rate = config.training.learning_rate
+    lr_scale = 1.0
     stop_reason = "max_steps"
     last_offline: dict = {}
     last_strength: dict | None = None
@@ -345,7 +382,22 @@ def train_from_config(config_path: str | Path, *, keep_dashboard: bool = False) 
                 if stop_signal is not None:
                     stop_reason = f"signal_{stop_signal}"
                     break
-                phase = phases[(step - 1) % len(phases)]
+                if config.training.phase_sampling == "proportional":
+                    phase = phases[
+                        rng.choices(range(len(phases)), weights=phase_weights, k=1)[0]
+                    ]
+                else:
+                    phase = phases[(step - 1) % len(phases)]
+                learning_rate = _scheduled_lr(
+                    config.training.learning_rate,
+                    step,
+                    config.training.max_steps,
+                    config.training.warmup_steps,
+                    config.training.lr_schedule,
+                    config.training.min_lr_ratio,
+                ) * lr_scale
+                for group in optimizer.param_groups:
+                    group["lr"] = learning_rate
                 buckets = train_buckets[phase]
                 batch_samples = _sample_batch(
                     buckets,
@@ -579,7 +631,15 @@ def train_from_config(config_path: str | Path, *, keep_dashboard: bool = False) 
                 )
 
                 if decision.reduce_lr:
-                    learning_rate *= config.training.lr_decay_factor
+                    lr_scale *= config.training.lr_decay_factor
+                    learning_rate = _scheduled_lr(
+                        config.training.learning_rate,
+                        step,
+                        config.training.max_steps,
+                        config.training.warmup_steps,
+                        config.training.lr_schedule,
+                        config.training.min_lr_ratio,
+                    ) * lr_scale
                     for group in optimizer.param_groups:
                         group["lr"] = learning_rate
                     print(f"[verify] reduce lr to {learning_rate:.2e}")

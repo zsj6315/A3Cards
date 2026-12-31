@@ -1,0 +1,76 @@
+{
+  "run_name": "a3-ai-v2",
+  "data": "training/data/selfplay_v2.jsonl",
+  "checkpoint_dir": "training/runs",
+  "device": "cuda",
+  "model": {
+    "d_model": 192,
+    "nhead": 8,
+    "num_layers": 4,
+    "dim_feedforward": 1024,
+    "dropout": 0.1,
+    "hand_owner_head": false
+  },
+  "loss": {
+    "policy": 2.0,
+    "value": 0.3,
+    "score": 0.0,
+    "rank": 0.0,
+    "round_reward": 0.2,
+    "step_reward": 0.2,
+    "belief": 0.0,
+    "hand_owner": 0.0,
+    "reveal": 0.1,
+    "entropy": 0.0,
+    "label_smoothing": 0.05,
+    "policy_value_weight": 0.0
+  },
+  "training": {
+    "max_steps": 3000,
+    "batch_size": 64,
+    "eval_batch_size": 16,
+    "learning_rate": 0.0004,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "amp": true,
+    "seed": 0,
+    "log_every": 50,
+    "verify_interval": 500,
+    "verify_patience": 3,
+    "min_delta": 0.001,
+    "verify_metric": "policy_top1",
+    "verify_mode": "max",
+    "target_metric_value": null,
+    "lr_decay_factor": 0.5,
+    "max_lr_drops": 2,
+    "holdout_ratio": 0.05,
+    "holdout_max_samples": 4000,
+    "max_samples": 60000,
+    "max_actions": 512,
+    "min_free_vram_mb": 2048,
+    "lr_schedule": "cosine",
+    "warmup_steps": 100,
+    "min_lr_ratio": 0.1,
+    "phase_sampling": "proportional",
+    "phase_min_share": 0.01
+  },
+  "benchmark": {
+    "model_url": "",
+    "games": 8,
+    "target": 5,
+    "max_rounds": 4,
+    "timeout_sec": 600,
+    "strength_enabled": false
+  },
+  "dashboard": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 8765,
+    "refresh_seconds": 5,
+    "keep_alive": false
+  },
+  "model_server": {
+    "host": "127.0.0.1",
+    "port": 8766
+  }
+}

@@ -62,6 +62,13 @@ class TrainingConfig:
     max_samples: int | None = None
     max_actions: int | None = None
     min_free_vram_mb: int = 2048
+    """学习率调度：constant（默认）或 cosine（warmup + 余弦衰减）。"""
+    lr_schedule: str = "constant"
+    warmup_steps: int = 0
+    min_lr_ratio: float = 0.1
+    """相位采样：proportional 按样本数加权，round_robin 为旧的均分轮转。"""
+    phase_sampling: str = "proportional"
+    phase_min_share: float = 0.01
 
 
 @dataclass(frozen=True)
@@ -118,6 +125,16 @@ def load_config(path: str | Path) -> AppConfig:
         raise ValueError("training.min_free_vram_mb must not be negative")
     if training.verify_mode not in {"max", "min"}:
         raise ValueError("training.verify_mode must be 'max' or 'min'")
+    if training.lr_schedule not in {"constant", "cosine"}:
+        raise ValueError("training.lr_schedule must be 'constant' or 'cosine'")
+    if training.phase_sampling not in {"proportional", "round_robin"}:
+        raise ValueError("training.phase_sampling must be 'proportional' or 'round_robin'")
+    if training.warmup_steps < 0:
+        raise ValueError("training.warmup_steps must not be negative")
+    if not 0.0 <= training.min_lr_ratio <= 1.0:
+        raise ValueError("training.min_lr_ratio must be in [0, 1]")
+    if not 0.0 <= training.phase_min_share < 1.0:
+        raise ValueError("training.phase_min_share must be in [0, 1)")
     if not 0.0 < training.holdout_ratio < 1.0:
         raise ValueError("training.holdout_ratio must be in (0, 1)")
     if benchmark.games <= 0:
