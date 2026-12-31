@@ -364,6 +364,21 @@ class A3PolicyValueNet(nn.Module):
         return sum(parameter.numel() for parameter in self.parameters() if parameter.requires_grad)
 
 
+def masked_argmax(
+    logits: torch.Tensor,
+    action_mask: torch.Tensor,
+) -> torch.Tensor:
+    """Argmax restricted to legal actions.
+
+    Padded columns are illegal but still carry logits, so an unmasked argmax
+    can select a padded column and report a false miss.
+    """
+
+    mask = action_mask.bool()
+    masked = logits.masked_fill(~mask, torch.finfo(logits.dtype).min)
+    return masked.argmax(dim=-1)
+
+
 def policy_nll(
     logits: torch.Tensor,
     target: torch.Tensor,

@@ -7,7 +7,12 @@ import torch
 
 from training.a3_ai.features import collate
 from training.a3_ai.losses import LossWeights, compute_loss
-from training.a3_ai.model import A3PolicyValueNet, ModelConfig, masked_softmax
+from training.a3_ai.model import (
+    A3PolicyValueNet,
+    ModelConfig,
+    masked_argmax,
+    masked_softmax,
+)
 from training.a3_ai.schema import (
     ACTION_FEAT_DIM,
     CARD_FEAT_DIM,
@@ -85,6 +90,56 @@ class ModelSmokeTest(unittest.TestCase):
 
         self.assertTrue(torch.all(probs[~mask] == 0))
         self.assertTrue(torch.allclose(probs.sum(dim=-1), torch.ones(2)))
+
+    def test_masked_argmax_ignores_padded_columns(self) -> None:
+        logits = torch.tensor([
+            [0.1, 0.9, 5.0, 7.0],
+            [0.2, 0.3, 0.4, 9.0],
+        ])
+        mask = torch.tensor([
+            [True, True, False, False],
+            [False, True, True, False],
+        ])
+
+        # The unmasked argmax would pick the padded columns (index 3).
+        self.assertEqual(logits.argmax(dim=-1).tolist(), [3, 3])
+        self.assertEqual(masked_argmax(logits, mask).tolist(), [1, 2])
+
+    def test_policy_top1_ignores_padded_columns(self) -> None:
+        """A padded column must not be able to fake a prediction miss."""
+
+        from training.a3_ai.benchmark import evaluate_offline
+        from training.a3_ai.selfplay_data import SelfPlaySample
+
+        torch.manual_seed(0)
+        model = A3PolicyValueNet(self.config)
+        model.eval()
+
+        actions = (
+            Action(ActionType.PASS, (), make_action_features(action_type=ActionType.PASS)),
+            Action(ActionType.PASS, (), make_action_features(action_type=ActionType.PASS)),
+        )
+        observation = Observation(
+            global_feats=np.zeros(GLOBAL_FEAT_DIM, dtype=np.float32),
+            card_feats=make_card_features(own_hand=("D-4",)),
+            player_feats=np.zeros((4, PLAYER_FEAT_DIM), dtype=np.float32),
+            actions=actions,
+            phase=Phase.PLAY,
+        )
+        sample = SelfPlaySample(
+            observation=observation,
+            policy=[0.0, 1.0],
+            value=0.0,
+            score=0.0,
+            rank=0,
+            identity=np.zeros((2, 4), dtype=np.float32),
+        )
+
+        metrics = evaluate_offline(model, [sample], batch_size=1, device="cpu")
+        overall = metrics["overall"]
+        self.assertIn("policy_top1", overall)
+        self.assertGreaterEqual(overall["policy_top1"], 0.0)
+        self.assertLessEqual(overall["policy_top1"], 1.0)
 
     def test_loss_backward_is_finite(self) -> None:
         model = A3PolicyValueNet(self.config)

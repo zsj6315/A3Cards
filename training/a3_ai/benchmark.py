@@ -11,7 +11,7 @@ import torch
 
 from .features import collate
 from .losses import masked_log_softmax
-from .model import A3PolicyValueNet
+from .model import A3PolicyValueNet, masked_argmax
 from .selfplay_data import SelfPlaySample, group_by_phase
 
 
@@ -128,7 +128,9 @@ def evaluate_offline(
                     log_probs = masked_log_softmax(output.logits, batch.action_mask)
                     probs = log_probs.exp()
                     target_index = batch.policy_target.argmax(dim=-1)
-                    pred_index = output.logits.argmax(dim=-1)
+                    # Padded columns are illegal but still carry logits, so the
+                    # argmax must be restricted to the legal actions.
+                    pred_index = masked_argmax(output.logits, batch.action_mask)
                     actual = float(batch.global_feats.size(0))
 
                     sums["samples"] += actual

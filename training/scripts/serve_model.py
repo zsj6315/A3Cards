@@ -52,6 +52,5 @@ def main() -> None:
     finally:
         server.stop()
 
-
 if __name__ == "__main__":
     main()
