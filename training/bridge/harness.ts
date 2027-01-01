@@ -37,6 +37,12 @@ export interface HarnessGame {
   /** 每个座位的最终名次（1 最好）。 */
   readonly ranks: readonly number[];
   readonly scores: readonly number[];
+  /** 模型决策的耗时统计（毫秒）。 */
+  readonly timing: {
+    readonly decisions: number;
+    readonly modelMs: number;
+    readonly searchMs: number;
+  };
 }
 
 function actionKey(type: number, cards: readonly string[] = []): string {
@@ -93,8 +99,10 @@ export async function modelIndex(
   game: GameState,
   seat: Seat,
   phase: BridgePhase,
+  timing?: { modelMs: number; searchMs: number; decisions: number },
 ): Promise<number> {
   const teacher = heuristicIndex(game, seat, phase, observation.actions);
+  const modelStarted = Date.now();
   const prediction = await client.predict(observation, { mustInclude: teacher });
   const { subset, indexMap, policy } = prediction;
 
@@ -108,6 +116,7 @@ export async function modelIndex(
     && subset.length <= search.maxActions
   ) {
     const teacherInSubset = indexMap.indexOf(teacher);
+    const searchStarted = Date.now();
     const decision = await searchChoose(
       game,
       seat,
@@ -126,9 +135,18 @@ export async function modelIndex(
           + game.round.players[seat].hand.length,
       },
     );
+    if (timing) {
+      timing.searchMs += Date.now() - searchStarted;
+      timing.modelMs += Date.now() - modelStarted - (Date.now() - searchStarted);
+      timing.decisions += 1;
+    }
     return indexMap[decision.index] ?? 0;
   }
 
+  if (timing) {
+    timing.modelMs += Date.now() - modelStarted;
+    timing.decisions += 1;
+  }
   return indexMap[priorIndex] ?? 0;
 }
 
@@ -179,6 +197,7 @@ export async function playHarnessGame(
   let revealConsidered = false;
   let roundsStarted = 1;
   let steps = 0;
+  const timing = { modelMs: 0, searchMs: 0, decisions: 0 };
 
   while (game.phase !== 'matchOver' && steps < 5000) {
     steps += 1;
@@ -212,7 +231,7 @@ export async function playHarnessGame(
       const observation = buildObservation(game, soloSeat, 'reveal');
       if (observation) {
         const index = client
-          ? await modelIndex(observation, client, null, game, soloSeat, 'reveal')
+          ? await modelIndex(observation, client, null, game, soloSeat, 'reveal', timing)
           : heuristicIndex(game, soloSeat, 'reveal', observation.actions);
         const action = observation.actions[index] ?? observation.actions[0];
         if (action.type === ACTION_TYPE.REVEAL) {
@@ -230,7 +249,7 @@ export async function playHarnessGame(
     if (!observation) break;
     const client = models.get(seat);
     const index = client
-      ? await modelIndex(observation, client, search, game, seat, phase)
+      ? await modelIndex(observation, client, search, game, seat, phase, timing)
       : heuristicIndex(game, seat, phase, observation.actions);
     const action = observation.actions[index] ?? observation.actions[0];
     const gameAction = toGameAction(seat, action);
@@ -243,5 +262,5 @@ export async function playHarnessGame(
   for (const standing of standings) {
     ranks[standing.seat] = standing.rank;
   }
-  return { ranks, scores: game.scores };
+  return { ranks, scores: game.scores, timing };
 }

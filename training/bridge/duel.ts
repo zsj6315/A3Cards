@@ -44,6 +44,9 @@ async function main(): Promise<void> {
   const ranksA: number[] = [];
   const ranksB: number[] = [];
   const scoreDiffs: number[] = [];
+  let modelMs = 0;
+  let searchMs = 0;
+  let decisions = 0;
 
   for (let gameIndex = 0; gameIndex < games; gameIndex += 1) {
     const seatA = (gameIndex % 4) as Seat;
@@ -59,6 +62,9 @@ async function main(): Promise<void> {
       search: searchA,
       models,
     });
+    modelMs += outcome.timing.modelMs;
+    searchMs += outcome.timing.searchMs;
+    decisions += outcome.timing.decisions;
     ranksA.push(outcome.ranks[seatA]);
     ranksB.push(outcome.ranks[seatB]);
     scoreDiffs.push(outcome.scores[seatA] - outcome.scores[seatB]);
@@ -78,6 +84,13 @@ async function main(): Promise<void> {
     seed,
     target,
     max_rounds: maxRounds,
+    timing: {
+      decisions,
+      model_ms: modelMs,
+      search_ms: searchMs,
+      model_ms_per_decision: decisions > 0 ? modelMs / decisions : 0,
+      search_ms_per_decision: decisions > 0 ? searchMs / decisions : 0,
+    },
     ranks_a: ranksA,
     ranks_b: ranksB,
     score_diffs: scoreDiffs,
