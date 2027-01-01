@@ -23,23 +23,16 @@ import path from 'node:path';
 
 import { AiPlayer } from '../../src/ai/AiPlayer.ts';
 import {
-  DECK,
   applyGameAction,
   createGame,
-  mulberry32,
-  pass as passRound,
-  play as playRound,
   rankByScore,
   scoreRound,
-  shuffle,
-  type Card,
   type GameAction,
   type GameState,
   type RoundResult,
   type RoundState,
   type Seat,
   type Standing,
-  type Teams,
 } from '../../src/game/index.ts';
 import {
   ACTION_TYPE,
@@ -55,10 +48,10 @@ import {
   sideSeats,
   type BridgeObservation,
 } from './observation.ts';
+import { makeRng, rolloutStats, rolloutValue } from './rollout.ts';
 import { positionValue, stepReward as computeStepReward } from './reward.ts';
 
 const SEATS: readonly Seat[] = [0, 1, 2, 3];
-const AI_PLAYERS = SEATS.map((seat) => new AiPlayer(seat));
 
 interface SearchOptions {
   readonly rollouts: number;
@@ -135,121 +128,6 @@ function teacherIndex(
 }
 
 /* ------------------------------------------------------------------ */
-/* 确定化（determinization）                                            */
-/* ------------------------------------------------------------------ */
-
-function publicIdentityHolders(round: RoundState, seat: Seat): Map<string, Seat> {
-  const holders = new Map<string, Seat>();
-  for (const card of round.players[seat].hand) {
-    if (card.id === 'S-A' || card.id === 'S-3') holders.set(card.id, seat);
-  }
-  for (const record of round.history) {
-    for (const card of record.cards) {
-      if (card.id === 'S-A' || card.id === 'S-3') holders.set(card.id, record.player);
-    }
-  }
-  return holders;
-}
-
-function teamsFromHolders(holders: ReadonlyMap<string, Seat>): Teams | null {
-  const ace = holders.get('S-A');
-  const three = holders.get('S-3');
-  if (ace === undefined || three === undefined) return null;
-  if (ace === three) {
-    return {
-      solo: true,
-      soloSeat: ace,
-      groups: [[ace], SEATS.filter((current) => current !== ace)],
-    };
-  }
-  const first: Seat[] = [ace, three];
-  return {
-    solo: false,
-    groups: [first, SEATS.filter((current) => !first.includes(current))],
-  };
-}
-
-function determinize(
-  round: RoundState,
-  seat: Seat,
-  rng: () => number,
-): RoundState | null {
-  const known = new Set<string>();
-  for (const card of round.players[seat].hand) known.add(card.id);
-  for (const record of round.history) {
-    for (const card of record.cards) known.add(card.id);
-  }
-
-  const pool = shuffle(DECK.filter((card) => !known.has(card.id)), rng);
-  const hands: Card[][] = [[], [], [], []];
-  hands[seat] = [...round.players[seat].hand];
-
-  let cursor = 0;
-  for (const other of SEATS) {
-    if (other === seat) continue;
-    const size = round.players[other].hand.length;
-    if (cursor + size > pool.length) return null;
-    hands[other] = pool.slice(cursor, cursor + size);
-    cursor += size;
-  }
-  if (cursor !== pool.length) return null;
-
-  const holders = publicIdentityHolders(round, seat);
-  for (const current of SEATS) {
-    for (const card of hands[current]) {
-      if (card.id === 'S-A' || card.id === 'S-3') holders.set(card.id, current);
-    }
-  }
-  const teams = teamsFromHolders(holders);
-  if (!teams) return null;
-
-  return {
-    ...round,
-    players: round.players.map((player, index) => ({
-      ...player,
-      hand: hands[index],
-    })),
-    teams,
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* Rollout                                                             */
-/* ------------------------------------------------------------------ */
-
-function rolloutValue(
-  round: RoundState,
-  seat: Seat,
-  action: BridgeAction,
-  rng: () => number,
-): number | null {
-  const world = determinize(round, seat, rng);
-  if (!world) return null;
-
-  const applied = action.type === ACTION_TYPE.PASS
-    ? passRound(world, seat)
-    : playRound(world, seat, action.cards);
-  if (!applied.ok) return null;
-
-  let state = applied.state;
-  let guard = 0;
-  while (state.phase === 'playing' && guard < 400) {
-    guard += 1;
-    const actor = state.turn;
-    const decision = AI_PLAYERS[actor].choosePlay(state);
-    if (!decision) return null;
-    const next = 'pass' in decision
-      ? passRound(state, actor)
-      : playRound(state, actor, decision.play.cards);
-    if (!next.ok) return null;
-    state = next.state;
-  }
-
-  if (!state.result) return null;
-  return scoreRound(state.result)[seat];
-}
-
-/* ------------------------------------------------------------------ */
 /* 搜索改进的策略目标                                                   */
 /* ------------------------------------------------------------------ */
 
@@ -308,10 +186,8 @@ function searchPolicy(
     let sum = 0;
     let seen = 0;
     for (let roll = 0; roll < options.rollouts; roll += 1) {
-      stats.rollouts += 1;
       const value = rolloutValue(round, seat, actions[index], rng);
       if (value === null) {
-        stats.aborted += 1;
         continue;
       }
       sum += value;
@@ -500,7 +376,7 @@ function playMatch(
   options: SearchOptions,
   behavior: 'teacher' | 'search',
 ): RawSample[] {
-  const rng = mulberry32(seed * 2654435761);
+  const rng = makeRng(seed);
   let game = applyOrThrow(createGame({ target, seed }), { type: 'START_ROUND' });
   const samples: RawSample[] = [];
   let revealConsidered = false;
@@ -668,7 +544,7 @@ function main(): void {
   console.log(`[search] phases ${JSON.stringify(counts)}`);
   console.log(
     `[search] searched=${stats.searched} improved=${stats.improved} `
-    + `rollouts=${stats.rollouts} aborted=${stats.aborted} `
+    + `rollouts=${rolloutStats.rollouts} aborted=${rolloutStats.aborted} `
     + `fallbacks=${stats.fallbacks} mean_q_gain=${meanGain.toFixed(4)}`,
   );
   console.log(
