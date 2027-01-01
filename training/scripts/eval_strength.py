@@ -21,6 +21,10 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from training.scripts.port_utils import resolve_port  # noqa: E402
+
 
 def wait_for_health(url: str, timeout: float = 120.0) -> None:
     deadline = time.time() + timeout
@@ -44,7 +48,7 @@ def main() -> None:
     parser.add_argument("--target", type=int, default=5)
     parser.add_argument("--max-rounds", type=int, default=4)
     parser.add_argument("--out")
-    parser.add_argument("--port", type=int, default=8777)
+    parser.add_argument("--port", type=int, default=0, help="0 picks a free port")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--pass-bias", type=float, default=None)
@@ -53,6 +57,8 @@ def main() -> None:
     parser.add_argument("--search-prior", type=float, default=0.15)
     parser.add_argument("--search-max-actions", type=int, default=24)
     args = parser.parse_args()
+
+    port = resolve_port(args.port, args.host)
 
     if args.pass_bias is None:
         server_command = [
@@ -64,7 +70,7 @@ def main() -> None:
             "--host",
             args.host,
             "--port",
-            str(args.port),
+            str(port),
             "--device",
             args.device,
         ]
@@ -77,7 +83,7 @@ def main() -> None:
             "--host",
             args.host,
             "--port",
-            str(args.port),
+            str(port),
             "--device",
             args.device,
             "--pass-bias",
@@ -86,12 +92,12 @@ def main() -> None:
 
     server = subprocess.Popen(server_command, cwd=PROJECT_ROOT)
     try:
-        wait_for_health(f"http://{args.host}:{args.port}/health")
+        wait_for_health(f"http://{args.host}:{port}/health")
         compare = [
             sys.executable,
             "training/scripts/compare_strength.py",
             "--model-url",
-            f"http://{args.host}:{args.port}/predict",
+            f"http://{args.host}:{port}/predict",
             "--games",
             str(args.games),
             "--target",

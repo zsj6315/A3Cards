@@ -458,9 +458,14 @@ async function decide(
     index = policyArgmax(policy, actions);
   } else if (behavior === 'model' && modelPolicy) {
     index = modelIndex;
-  } else if (behavior === 'model-search' && outcome) {
-    // M1-sys 的决策：先验 + rollout 期望得分最高的候选。
-    index = outcome.bestScoreIndex;
+  } else if (behavior === 'model-search') {
+    if (outcome) {
+      // M1-sys 的决策：先验 + rollout 期望得分最高的候选。
+      index = outcome.bestScoreIndex;
+    } else if (modelPolicy) {
+      // 非出牌阶段没有搜索，直接按模型的动作走，保证状态分布是模型的。
+      index = modelIndex;
+    }
   }
 
   return {

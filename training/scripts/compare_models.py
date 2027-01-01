@@ -35,6 +35,7 @@ from training.a3_ai.strength_stats import (  # noqa: E402
     paired_rank_summary,
     sign_test,
 )
+from training.scripts.port_utils import resolve_port  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -166,8 +167,8 @@ def main() -> None:
     parser.add_argument("--max-rounds", type=int, default=4)
     parser.add_argument("--search-a-rollouts", type=int, default=0)
     parser.add_argument("--search-b-rollouts", type=int, default=0)
-    parser.add_argument("--port-a", type=int, default=8777)
-    parser.add_argument("--port-b", type=int, default=8778)
+    parser.add_argument("--port-a", type=int, default=0, help="0 picks a free port")
+    parser.add_argument("--port-b", type=int, default=0, help="0 picks a free port")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--out")
     args = parser.parse_args()
@@ -177,13 +178,17 @@ def main() -> None:
     servers: list[subprocess.Popen] = []
     url_a = args.model_a_url
     url_b = args.model_b_url
+    port_a = resolve_port(args.port_a)
+    port_b = resolve_port(args.port_b)
+    if port_b == port_a:
+        port_b = resolve_port(0)
     try:
         if args.checkpoint_a:
-            servers.append(start_server(args.checkpoint_a, args.port_a, args.device))
-            url_a = f"http://127.0.0.1:{args.port_a}/predict"
+            servers.append(start_server(args.checkpoint_a, port_a, args.device))
+            url_a = f"http://127.0.0.1:{port_a}/predict"
         if args.checkpoint_b:
-            servers.append(start_server(args.checkpoint_b, args.port_b, args.device))
-            url_b = f"http://127.0.0.1:{args.port_b}/predict"
+            servers.append(start_server(args.checkpoint_b, port_b, args.device))
+            url_b = f"http://127.0.0.1:{port_b}/predict"
 
         ranks_a: list[int] = []
         ranks_b: list[int] = []

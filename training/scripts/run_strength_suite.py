@@ -24,6 +24,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from training.scripts.port_utils import resolve_port  # noqa: E402
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -112,7 +116,7 @@ def main() -> None:
     parser.add_argument("--plan", required=True, help="comma separated <games>:<seed> entries")
     parser.add_argument("--tag", required=True, help="prefix for the result files")
     parser.add_argument("--out-dir", default="training/strength")
-    parser.add_argument("--port", type=int, default=8777)
+    parser.add_argument("--port", type=int, default=0, help="0 picks a free port")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--target", type=int, default=5)
     parser.add_argument("--max-rounds", type=int, default=4)
@@ -135,6 +139,9 @@ def main() -> None:
     out_dir = PROJECT_ROOT / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    port = resolve_port(args.port, args.host)
+    print(f"[suite] model server port={port}", flush=True)
+
     server_command = [
         sys.executable,
         "-m",
@@ -144,7 +151,7 @@ def main() -> None:
         "--host",
         args.host,
         "--port",
-        str(args.port),
+        str(port),
         "--device",
         args.device,
         "--batch-size",
@@ -153,8 +160,8 @@ def main() -> None:
     print(f"[suite] starting model server: {' '.join(server_command)}", flush=True)
     server = subprocess.Popen(server_command, cwd=PROJECT_ROOT)
     try:
-        wait_for_health(f"http://{args.host}:{args.port}/health")
-        model_url = f"http://{args.host}:{args.port}/predict"
+        wait_for_health(f"http://{args.host}:{port}/health")
+        model_url = f"http://{args.host}:{port}/predict"
         results: list[Path] = []
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             futures = [

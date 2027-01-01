@@ -29,10 +29,13 @@ training/
     observation.ts   cheating-free Observation 特征导出
     selfplay.ts      使用现有 TS 规则引擎生成自博弈 JSONL
     searchSelfplay.ts rollout 搜索改进的自博弈（软目标，可超越教师）
-    rollout.ts        确定化 + 启发式 rollout 评估核心（搜索改进与推理侧搜索共用）
+    rollout.ts        确定化 + rollout 评估核心（基础策略可插拔：启发式 / 模型）
     searchPolicy.ts   推理侧搜索：模型策略选候选、rollout 期望得分做最终选择
     reward.ts        局面价值与一步收益标签
+    modelClient.ts   模型服务 HTTP 客户端（动作裁剪、重试、argmax）
+    harness.ts       模型座位与启发式座位同桌的对局逻辑
     benchmark.ts     模型 vs heuristic 强度 benchmark
+    duel.ts          模型 A vs 模型 B 的直接配对 harness
     heuristicBaseline.ts 纯 heuristic 对照组（强度基线）
     tsconfig.json    独立 typecheck 配置（allowImportingTsExtensions）
     configs/
@@ -60,6 +63,17 @@ training/
     inspect_action_counts.py 各阶段合法动作数分布
     stress_model_server.py 用最大观测压测模型服务
     summarize_strength_runs.py 汇总多次强度对比结果
+    run_strength_suite.py 800 局配对评估的分片并行执行（共用一个模型服务）
+    compare_models.py    模型 vs 模型的直接配对与判定
+    check_batching_consistency.py 合批推理与单请求推理的结果一致性检查
+    measure_server_latency.py 模型服务 HTTP 往返延迟与耗时分解
+    measure_throughput.py   模型服务在 N 个并发客户端下的吞吐
+    measure_predict_latency.py 进程内推理延迟（不含 HTTP）
+    port_utils.py       端口选择（Windows 会保留动态端口段，固定端口常被占用）
+    diagnostics/
+      analyze_weakness.py  策略/value/rank 头的只读体检
+      analyze_strength.py  离线强度统计
+      serve_policy_variant.py 可改策略偏置的诊断模型服务
   tests/
     test_model.py 形状、mask、softmax、反向传播测试
     test_features.py collate 向量化与旧实现逐元素等价测试
