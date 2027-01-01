@@ -121,7 +121,13 @@ def main() -> None:
     parser.add_argument("--search-prior", type=float, default=0.15)
     parser.add_argument("--search-max-actions", type=int, default=24)
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=8,
+        help="how many concurrent predictions the model server merges into one forward pass",
+    )
+    parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
 
     plan = parse_plan(args.plan)
@@ -141,6 +147,8 @@ def main() -> None:
         str(args.port),
         "--device",
         args.device,
+        "--batch-size",
+        str(args.batch_size),
     ]
     print(f"[suite] starting model server: {' '.join(server_command)}", flush=True)
     server = subprocess.Popen(server_command, cwd=PROJECT_ROOT)

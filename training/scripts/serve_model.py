@@ -29,6 +29,18 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8776)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=8,
+        help="how many concurrent predictions to merge into one forward pass",
+    )
+    parser.add_argument(
+        "--batch-wait-ms",
+        type=float,
+        default=2.0,
+        help="how long to wait for more requests before running a batch",
+    )
     args = parser.parse_args()
 
     if args.device == "cuda" and not torch.cuda.is_available():
@@ -42,7 +54,14 @@ def main() -> None:
         f"params={model.count_parameters():,} device={device}"
     )
 
-    server = ModelServer(model, device=device, host=args.host, port=args.port)
+    server = ModelServer(
+        model,
+        device=device,
+        host=args.host,
+        port=args.port,
+        batch_size=args.batch_size,
+        batch_wait_ms=args.batch_wait_ms,
+    )
     server.start()
     print("[serve] press Ctrl-C to stop")
     try:
