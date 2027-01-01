@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { OnlineController } from './online/OnlineController';
+import App from './App';
+import { Auth } from './online/Auth';
+import { Lobby } from './online/Lobby';
+import { OnlineGame } from './online/OnlineGame';
+import { Room } from './online/Room';
 import { useAuth } from './online/useAuth';
 import { useRoomSystem } from './online/useRoomSystem';
 import type { User } from './online/types';
-import { PracticeController } from './practice/PracticeController';
-import { AuthScreen } from './screens/AuthScreen';
-import { LobbyScreen } from './screens/LobbyScreen';
-import { RoomScreen } from './screens/RoomScreen';
-import { RotateGate } from './screens/RotateGate';
+import './online/online.css';
 
 type Screen = 'lobby' | 'room' | 'practice';
 
@@ -28,26 +28,34 @@ function Authenticated({ user, onLogout }: { user: User; onLogout: () => void })
     }
   }, [screen, system.state]);
 
-  const room = system.state?.room ?? null;
-  const game = system.state?.game ?? null;
+  if (screen === 'practice') {
+    return (
+      <div className="practice-shell">
+        <button type="button" className="practice-back" onClick={() => setScreen('lobby')}>
+          返回大厅
+        </button>
+        <App />
+      </div>
+    );
+  }
+
+  const inGame = screen === 'room' && Boolean(system.state?.game);
 
   return (
-    <RotateGate>
-      {screen === 'practice' ? (
-        <PracticeController onExit={() => setScreen('lobby')} />
-      ) : screen === 'room' && room ? (
-        game ? (
-          <OnlineController
-            room={room}
-            game={game}
+    <div className={`online-app ${inGame ? 'game-active' : ''}`}>
+      {screen === 'room' && system.state?.room ? (
+        system.state.game ? (
+          <OnlineGame
+            room={system.state.room}
+            game={system.state.game}
             system={system}
             onLeave={() => setScreen('lobby')}
           />
         ) : (
-          <RoomScreen system={system} onLeave={() => setScreen('lobby')} />
+          <Room system={system} onLeave={() => setScreen('lobby')} />
         )
       ) : (
-        <LobbyScreen
+        <Lobby
           user={user}
           system={system}
           onEnterRoom={() => setScreen('room')}
@@ -55,7 +63,7 @@ function Authenticated({ user, onLogout }: { user: User; onLogout: () => void })
           onLogout={onLogout}
         />
       )}
-    </RotateGate>
+    </div>
   );
 }
 
@@ -64,15 +72,17 @@ export default function Root() {
 
   if (auth.loading) {
     return (
-      <div className="boot">
-        <p className="eyebrow">A3 CARDS</p>
-        <h1>正在连接…</h1>
+      <div className="auth-screen">
+        <div className="auth-card auth-loading">
+          <p className="eyebrow">A3 CARDS</p>
+          <h1>正在连接…</h1>
+        </div>
       </div>
     );
   }
 
   if (!auth.user) {
-    return <AuthScreen auth={auth} />;
+    return <Auth auth={auth} />;
   }
 
   return <Authenticated user={auth.user} onLogout={() => void auth.logout()} />;

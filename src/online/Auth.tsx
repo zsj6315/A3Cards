@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import type { JSX } from 'react';
-import type { AuthSystem } from '../online/useAuth';
-import './screens.css';
+import type { AuthSystem } from './useAuth';
 
-export function AuthScreen({ auth }: { auth: AuthSystem }): JSX.Element {
+export function Auth({ auth }: { auth: AuthSystem }) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -21,7 +19,7 @@ export function AuthScreen({ auth }: { auth: AuthSystem }): JSX.Element {
     <div className="auth-screen">
       <div className="auth-card">
         <div className="auth-brand">
-          <p className="auth-eyebrow">A3 CARDS</p>
+          <p className="eyebrow">A3 CARDS</p>
           <h1>登录后进入大厅</h1>
           <p className="subtle">4 人长局 · 真人联机 · AI 补位</p>
         </div>
@@ -29,14 +27,14 @@ export function AuthScreen({ auth }: { auth: AuthSystem }): JSX.Element {
         <div className="auth-tabs">
           <button
             type="button"
-            className={mode === 'login' ? 'btn btn-on' : 'btn'}
+            className={mode === 'login' ? 'on' : ''}
             onClick={() => setMode('login')}
           >
             登录
           </button>
           <button
             type="button"
-            className={mode === 'register' ? 'btn btn-on' : 'btn'}
+            className={mode === 'register' ? 'on' : ''}
             onClick={() => setMode('register')}
           >
             注册
@@ -44,9 +42,9 @@ export function AuthScreen({ auth }: { auth: AuthSystem }): JSX.Element {
         </div>
 
         {auth.error && (
-          <div className="scr-alert">
+          <div className="online-error auth-error">
             <span>{auth.error}</span>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={auth.clearError}>关闭</button>
+            <button type="button" className="ghost" onClick={auth.clearError}>关闭</button>
           </div>
         )}
 
@@ -90,14 +88,14 @@ export function AuthScreen({ auth }: { auth: AuthSystem }): JSX.Element {
 
         <button
           type="button"
-          className="btn btn-primary btn-wide auth-submit"
+          className="primary wide auth-submit"
           disabled={auth.busy}
           onClick={() => void submit()}
         >
           {auth.busy ? '请稍候…' : mode === 'login' ? '登录' : '注册并登录'}
         </button>
 
-        <p className="hint auth-note">
+        <p className="form-hint">
           密码使用 scrypt 哈希保存；登录状态通过 HttpOnly Cookie 维持。
         </p>
       </div>

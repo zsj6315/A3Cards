@@ -7,7 +7,7 @@ import type {
   TributePlan,
 } from '../game';
 import type { GameView, RoomView } from './types';
-import type { Position } from '../table/view';
+import type { Position } from '../ui/shared';
 
 const EMPTY_PLAN: TributePlan = {
   givers: [],
