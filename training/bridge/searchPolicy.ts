@@ -111,9 +111,11 @@ export async function searchChoose(
     return { index: priorIndex, candidates, values, priorIndex };
   }
 
-  const rolloutPolicy = options.rolloutPolicy ?? teacherRolloutPolicy;
+  const makeRolloutPolicy = options.rolloutPolicy
+    ? () => options.rolloutPolicy as RolloutPolicy
+    : () => teacherRolloutPolicy;
   for (const index of candidates) {
-    const mean = await evaluateInWorlds(worlds, seat, actions[index], rolloutPolicy);
+    const mean = await evaluateInWorlds(worlds, seat, actions[index], makeRolloutPolicy);
     values.push(mean);
 
     const prior = Math.log(Math.max(1e-9, policy[index] ?? 0));

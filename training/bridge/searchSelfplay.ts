@@ -275,13 +275,12 @@ async function evaluateCandidates(
   if (worlds.length === 0) return null;
 
   const values = new Map<number, number>();
-  const rolloutPolicy = options.rolloutPolicy();
   for (const index of candidates) {
     const mean = await evaluateInWorlds(
       worlds,
       seat,
       actions[index],
-      rolloutPolicy,
+      options.rolloutPolicy,
     );
     if (mean !== null) values.set(index, mean);
   }

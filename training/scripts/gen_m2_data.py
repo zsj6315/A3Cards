@@ -71,6 +71,7 @@ def run_worker(
     behavior: str,
     teacher: str,
     rollout_policy: str,
+    rollout_model_calls: int,
     out_dir: Path,
 ) -> Path:
     out_path = out_dir / f"part{index}.jsonl"
@@ -81,6 +82,7 @@ def run_worker(
         "--behavior", behavior,
         "--teacher", teacher,
         "--rollout-policy", rollout_policy,
+        "--rollout-model-calls", str(rollout_model_calls),
         "--matches", str(matches),
         "--max-samples", str(max_samples),
         "--target", str(target),
@@ -123,6 +125,12 @@ def main() -> None:
     parser.add_argument("--behavior", default="model-search")
     parser.add_argument("--teacher", default="model")
     parser.add_argument("--rollout-policy", default="teacher")
+    parser.add_argument(
+        "--rollout-model-calls",
+        type=int,
+        default=3,
+        help="每个确定化世界里允许模型决策的次数（rollout 基础策略为模型时生效）",
+    )
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--port", type=int, default=0)
@@ -186,6 +194,7 @@ def main() -> None:
                     behavior=args.behavior,
                     teacher=args.teacher,
                     rollout_policy=args.rollout_policy,
+                    rollout_model_calls=args.rollout_model_calls,
                     out_dir=parts_dir,
                 )
                 for index in range(args.workers)

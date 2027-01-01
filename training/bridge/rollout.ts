@@ -50,6 +50,15 @@ export type RolloutPolicy = (
   seat: Seat,
 ) => RolloutChoice | null | Promise<RolloutChoice | null>;
 
+/**
+ * rollout 基础策略的工厂。
+ *
+ * 每个世界单独新建一份策略，模型策略的调用预算因此按世界计算：候选之间、
+ * 世界之间待遇一致，Q 值可比。传 () => teacherRolloutPolicy 时等价于原来的
+ * 共享策略（启发式教师是无状态的）。
+ */
+export type RolloutPolicyFactory = () => RolloutPolicy;
+
 /** 启发式教师作为 rollout 基础策略。 */
 export const teacherRolloutPolicy: RolloutPolicy = (world, seat) => {
   const decision = AI_PLAYERS[seat].choosePlay(world.round);
@@ -210,13 +219,13 @@ export async function evaluateInWorlds(
   worlds: readonly RolloutWorld[],
   seat: Seat,
   action: BridgeAction,
-  policy: RolloutPolicy,
+  makePolicy: RolloutPolicyFactory,
 ): Promise<number | null> {
   let sum = 0;
   let seen = 0;
   for (const world of worlds) {
     rolloutStats.rollouts += 1;
-    const value = await rolloutInWorld(world, seat, action, policy);
+    const value = await rolloutInWorld(world, seat, action, makePolicy());
     if (value === null) {
       rolloutStats.aborted += 1;
       continue;
