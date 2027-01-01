@@ -582,6 +582,100 @@ baseline win_rate=0.320  avg_rank=2.279
 当前对局里的机器人仍是启发式 `AiPlayer`；模型 + 搜索尚未接入线上对局，
 评估口径见 `training/bridge/benchmark.ts --search-*`。
 
+### M2：把 M1 的搜索决策蒸馏进网络，再做策略迭代
+
+M1 之后的两步：
+
+1. **蒸馏**：让 M1-sys（网络 + 推理侧搜索）自己走出状态分布，把它的**搜索后决策**
+   （`argmax(Q + priorWeight·log p)`）做成软目标，训一个只靠网络就能复刻搜索决策的
+   新模型 M2。软目标 = `0.8·softmax(scores/0.5) + 0.2·oneHot(参考动作)`。
+2. **策略迭代**：把 rollout 的基础策略从启发式 M0 换成 M2-net，重新生成数据再训一版
+   （M2 v2）。rollout 基础策略越强，「对候选取期望得分 argmax」的改进下界越高。
+
+数据生成（`gen_m2_data.py` 负责并行分片 + 合并，分片增量落盘）：
+
+```bash
+# 阶段 2：蒸馏 M1-sys 的决策（rollout 基础策略仍是启发式 M0）
+python training/scripts/gen_m2_data.py \
+  --checkpoint training/runs/a3-ai-v4-search-20270101-111009/best.pt \
+  --workers 4 --max-samples 12000 --behavior model-search --teacher model \
+  --rollout-policy teacher --rollouts 6 --max-candidates 6 \
+  --out training/data/m2_v1.jsonl
+
+# 阶段 4：rollout 基础策略换成 M2-net（策略迭代）
+python training/scripts/gen_m2_data.py \
+  --checkpoint training/runs/a3-ai-m2-20270101-224301/best.pt \
+  --workers 4 --max-samples 2600 --behavior model-search --teacher model \
+  --rollout-policy model --rollout-model-calls 1 --rollouts 6 --max-candidates 6 \
+  --out training/data/m2_v2.jsonl
+```
+
+训练：v4 热启动 → M2（`train.m2.json`，1500 步、lr 2e-4）；M2 → M2 v2
+（`train.m2v2.json`，600 步、lr 1e-4）。
+
+```bash
+python -m training.a3_ai.train --config training/configs/train.m2.json
+python -m training.a3_ai.train --config training/configs/train.m2v2.json
+```
+
+评估（800 局：seed150 40 + seed777 160 + seeds 11/22/33/44/55 各 120，对手恒为 M0）：
+
+```bash
+python training/scripts/run_strength_suite.py \
+  --checkpoint training/runs/a3-ai-m2v2-20270102-000708/best.pt \
+  --plan 40:150,160:777,120:11,120:22,120:33,120:44,120:55 \
+  --tag m2v2net --workers 3
+
+# 同计划两次评估的配对比较
+python training/scripts/compare_strength_pair.py \
+  --label-a M2v2-sys --label-b M1-sys --a .../m2v2sys_seed*.json --b .../final_v4s6_seed*.json
+
+# 两个模型直接同桌（两个模型服务分别坐不同座位）
+python training/scripts/compare_models.py \
+  --checkpoint-a <M2 v2> --checkpoint-b <v4> \
+  --search-a-rollouts 6 --search-b-rollouts 6 --workers 3 \
+  --out training/strength/duel_m2v2sys_vs_m1sys.json
+```
+
+| 版本 | 推理时是否搜索 | 胜率（模型 / 基线 M0） | 配对 95% CI | 平均名次 |
+|---|---|---|---|---|
+| M0 启发式 | — | 0.320 | — | 2.279 |
+| M1-net（v4 纯网络） | 否 | 0.340 | [-0.0175, +0.0575] | 2.186 |
+| M1-sys（v4 + 搜索） | 是 | 0.554 | [+0.1913, +0.2750] | 1.630 |
+| M2-net（蒸馏 M1-sys） | 否 | 0.489 | [+0.1275, +0.2088] | 1.765 |
+| M2-sys（M2 + 搜索） | 是 | 0.600 | [+0.2388, +0.3213] | 1.561 |
+| M2 v2-net（策略迭代） | 否 | 0.557 | [+0.1950, +0.2800] | 1.663 |
+| **M2 v2-sys（策略迭代 + 搜索）** | 是 | **0.611** | **[+0.2500, +0.3325]** | 1.570 |
+
+同计划下的配对比较（`compare_strength_pair.py`）：
+
+| 比较 | 胜率差 | 配对 95% CI | 结论 |
+|---|---|---|---|
+| M2-net vs M1-net | +0.1487 | [+0.1100, +0.1875] | 显著更强 |
+| M2-sys vs M1-sys | +0.0462 | [+0.0100, +0.0825] | 显著更强（p=0.022） |
+| M2 v2-net vs M1-net | +0.2175 | [+0.1763, +0.2587] | 显著更强 |
+| **M2 v2-sys vs M1-sys** | **+0.0575** | **[+0.0200, +0.0950]** | **显著更强（p=0.024）** |
+| M2 v2-net vs M1-sys | +0.0037 | [-0.0375, +0.0450] | 打平（纯网络追平带搜索的系统） |
+
+直接同桌（两个模型坐不同座位，800 局）：M2-net vs M1-net 胜率 0.415 / 0.276，
+胜率差 +0.1388，CI [+0.0875, +0.1888]，显著更强。
+
+四条结论：
+
+1. **纯网络也能追平搜索系统**：M2 v2-net 推理时不跑任何搜索，胜率 0.557，
+   与带搜索的 M1-sys（0.554）配对 CI [-0.0375, +0.0450]（打平）。搜索的强度
+   被蒸馏进了权重。
+2. **策略迭代确实抬高了下界**：rollout 基础策略从 M0 换成 M2-net 后，蒸馏出的
+   纯网络从 0.489 提到 0.557（+0.068）。
+3. **计划判据达成**：M2 v2-sys 显著强于 M1-sys（配对 CI 下界 +0.0200 > 0）。
+4. **先验权重会失效**：M2-net 的先验已经接近教师，再叠搜索的边际收益很小
+   （0.557 → 0.611），搜索的价值主要体现在「把不确定的地方补上」，
+   而不是「纠正网络的系统性偏差」。
+
+> 口径说明：M2 v2 的数据量只有 1.08 万条（rollout 里要跑模型，比蒸馏阶段贵
+> 约 7 倍），训练是从 M2 v1 热启动的微调；若要把 M2 v2 当最终版本，建议再跑一轮
+> 更大规模的数据生成。
+
 ### 推理延迟（RTX 4060，分块打分 + 向量化 collate 后）
 
 每个决策的总耗时 = 特征构造 + 分块前向 + softmax：
