@@ -181,6 +181,8 @@ export interface HarnessGameOptions {
   readonly maxRounds: number;
   readonly seed: number;
   readonly search: SearchConfig | null;
+  /** 按座位区分的搜索配置（duel 里 A/B 用不同搜索参数时使用）。 */
+  readonly searchBySeat?: ReadonlyMap<Seat, SearchConfig>;
   /** 由模型控制的座位，其余座位走启发式。 */
   readonly models: ReadonlyMap<Seat, ModelClient>;
 }
@@ -190,6 +192,8 @@ export async function playHarnessGame(
   options: HarnessGameOptions,
 ): Promise<HarnessGame> {
   const { target, maxRounds, seed, search, models } = options;
+  const searchFor = (seat: Seat): SearchConfig | null =>
+    options.searchBySeat?.get(seat) ?? search ?? null;
   let game = applyOrThrow(
     createGame({ target, seed }),
     { type: 'START_ROUND' },
@@ -249,7 +253,7 @@ export async function playHarnessGame(
     if (!observation) break;
     const client = models.get(seat);
     const index = client
-      ? await modelIndex(observation, client, search, game, seat, phase, timing)
+      ? await modelIndex(observation, client, searchFor(seat), game, seat, phase, timing)
       : heuristicIndex(game, seat, phase, observation.actions);
     const action = observation.actions[index] ?? observation.actions[0];
     const gameAction = toGameAction(seat, action);

@@ -55,11 +55,15 @@ async function main(): Promise<void> {
       [seatA, clientA],
       [seatB, clientB],
     ]);
+    const searchBySeat = new Map<Seat, SearchConfig>();
+    if (searchA) searchBySeat.set(seatA, searchA);
+    if (searchB) searchBySeat.set(seatB, searchB);
     const outcome = await playHarnessGame({
       target,
       maxRounds,
       seed: seed + gameIndex * 101,
-      search: searchA,
+      search: null,
+      searchBySeat,
       models,
     });
     modelMs += outcome.timing.modelMs;

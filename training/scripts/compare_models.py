@@ -26,6 +26,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -113,6 +114,12 @@ def run_duel(
     max_rounds: int,
     search_a: int,
     search_b: int,
+    search_a_topk: int = 6,
+    search_b_topk: int = 6,
+    search_a_prior: float = 0.15,
+    search_b_prior: float = 0.15,
+    search_a_max_actions: int = 24,
+    search_b_max_actions: int = 24,
 ) -> dict:
     command = [
         *tsx_prefix(),
@@ -131,9 +138,19 @@ def run_duel(
         str(seed),
     ]
     if search_a > 0:
-        command.extend(["--search-a-rollouts", str(search_a)])
+        command.extend([
+            "--search-a-rollouts", str(search_a),
+            "--search-a-topk", str(search_a_topk),
+            "--search-a-prior", str(search_a_prior),
+            "--search-a-max-actions", str(search_a_max_actions),
+        ])
     if search_b > 0:
-        command.extend(["--search-b-rollouts", str(search_b)])
+        command.extend([
+            "--search-b-rollouts", str(search_b),
+            "--search-b-topk", str(search_b_topk),
+            "--search-b-prior", str(search_b_prior),
+            "--search-b-max-actions", str(search_b_max_actions),
+        ])
     result = subprocess.run(
         command,
         cwd=PROJECT_ROOT,
@@ -167,8 +184,20 @@ def main() -> None:
     parser.add_argument("--max-rounds", type=int, default=4)
     parser.add_argument("--search-a-rollouts", type=int, default=0)
     parser.add_argument("--search-b-rollouts", type=int, default=0)
+    parser.add_argument("--search-a-topk", type=int, default=6)
+    parser.add_argument("--search-b-topk", type=int, default=6)
+    parser.add_argument("--search-a-prior", type=float, default=0.15)
+    parser.add_argument("--search-b-prior", type=float, default=0.15)
+    parser.add_argument("--search-a-max-actions", type=int, default=24)
+    parser.add_argument("--search-b-max-actions", type=int, default=24)
     parser.add_argument("--port-a", type=int, default=0, help="0 picks a free port")
     parser.add_argument("--port-b", type=int, default=0, help="0 picks a free port")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="并行对局进程数（共享同一对模型服务）",
+    )
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--out")
     args = parser.parse_args()
@@ -193,9 +222,11 @@ def main() -> None:
         ranks_a: list[int] = []
         ranks_b: list[int] = []
         score_diffs: list[float] = []
-        for games, seed in plan:
+
+        def run_entry(entry: tuple[int, int]) -> dict:
+            games, seed = entry
             print(f"[duel] games={games} seed={seed}", flush=True)
-            payload = run_duel(
+            return run_duel(
                 games,
                 seed,
                 url_a=url_a,
@@ -204,7 +235,22 @@ def main() -> None:
                 max_rounds=args.max_rounds,
                 search_a=args.search_a_rollouts,
                 search_b=args.search_b_rollouts,
+                search_a_topk=args.search_a_topk,
+                search_b_topk=args.search_b_topk,
+                search_a_prior=args.search_a_prior,
+                search_b_prior=args.search_b_prior,
+                search_a_max_actions=args.search_a_max_actions,
+                search_b_max_actions=args.search_b_max_actions,
             )
+
+        if args.workers > 1:
+            # 所有 worker 共享同一对模型服务（服务内部合批），只多开 node 对局进程。
+            with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                payloads = list(pool.map(run_entry, plan))
+        else:
+            payloads = [run_entry(entry) for entry in plan]
+
+        for payload in payloads:
             ranks_a.extend(int(rank) for rank in payload["ranks_a"])
             ranks_b.extend(int(rank) for rank in payload["ranks_b"])
             score_diffs.extend(float(value) for value in payload["score_diffs"])

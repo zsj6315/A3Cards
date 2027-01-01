@@ -761,6 +761,10 @@ async function main(): Promise<void> {
   };
 
   const samples: RawSample[] = [];
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  // 增量落盘：每局写完就追加，中途失败也不会丢掉已经生成的数据。
+  fs.writeFileSync(out, '', 'utf8');
+  const handle = fs.openSync(out, 'a');
   for (let match = 0; match < matches && samples.length < maxSamples; match += 1) {
     const matchSamples = await playMatch(
       target,
@@ -772,7 +776,10 @@ async function main(): Promise<void> {
       client,
     );
     samples.push(...matchSamples);
+    const chunk = matchSamples.map(serialize).join('\n');
+    if (chunk.length > 0) fs.writeSync(handle, `${chunk}\n`);
   }
+  fs.closeSync(handle);
 
   if (samples.length === 0) {
     throw new Error('search self-play generated no samples');
@@ -782,9 +789,6 @@ async function main(): Promise<void> {
   for (const sample of samples) {
     counts[sample.phase] = (counts[sample.phase] ?? 0) + 1;
   }
-
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, `${samples.map(serialize).join('\n')}\n`, 'utf8');
 
   const meanGain = stats.searched > 0 ? stats.qGainSum / stats.searched : 0;
   console.log(`[search] wrote ${samples.length} samples to ${out}`);

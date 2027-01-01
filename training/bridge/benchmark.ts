@@ -1,250 +1,15 @@
-import { AiPlayer } from '../../src/ai/AiPlayer.ts';
-import {
-  applyGameAction,
-  createGame,
-  rankByScore,
-  type GameAction,
-  type GameState,
-  type Seat,
-} from '../../src/game/index.ts';
-import {
-  ACTION_TYPE,
-  canReveal,
-  findActionIndex,
-  toGameAction,
-  type BridgeAction,
-  type BridgePhase,
-} from './legalActions.ts';
-import { buildObservation, type BridgeObservation } from './observation.ts';
-import { ModelClient, policyArgmax } from './modelClient.ts';
-import { searchChoose } from './searchPolicy.ts';
+/**
+ * 模型 vs 启发式基线的强度基准。
+ *
+ * 对局逻辑全部走 harness.ts（与 duel.ts 共用），保证三种口径
+ * 「模型 vs 启发式」「模型 A vs 模型 B」「搜索自博弈」完全一致。
+ */
+
+import type { Seat } from '../../src/game/index.ts';
+import { ModelClient } from './modelClient.ts';
+import { playHarnessGame, type SearchConfig } from './harness.ts';
 
 let modelErrors = 0;
-
-interface SearchConfig {
-  readonly rollouts: number;
-  readonly topK: number;
-  readonly priorWeight: number;
-  readonly maxActions: number;
-}
-
-function actionKey(type: number, cards: readonly string[] = []): string {
-  return `${type}:${[...cards].sort().join(',')}`;
-}
-
-function resolveIndex(
-  actions: readonly BridgeAction[],
-  key: string,
-): number {
-  const index = findActionIndex(actions, key);
-  return index >= 0 ? index : 0;
-}
-
-function heuristicIndex(
-  game: GameState,
-  seat: Seat,
-  phase: BridgePhase,
-  actions: readonly BridgeAction[],
-): number {
-  const ai = new AiPlayer(seat);
-  if (phase === 'play') {
-    const decision = ai.choosePlay(game.round!);
-    if (!decision) return 0;
-    if ('pass' in decision) {
-      return resolveIndex(actions, actionKey(ACTION_TYPE.PASS));
-    }
-    return resolveIndex(
-      actions,
-      actionKey(ACTION_TYPE.PLAY, decision.play.cards),
-    );
-  }
-  if (phase === 'return') {
-    const cards = ai.chooseReturn(game);
-    return cards
-      ? resolveIndex(actions, actionKey(ACTION_TYPE.RETURN, cards))
-      : 0;
-  }
-  if (phase === 'pick') {
-    const card = ai.choosePick(game);
-    return card
-      ? resolveIndex(actions, actionKey(ACTION_TYPE.PICK, [card]))
-      : 0;
-  }
-  return ai.shouldRevealSolo(game)
-    ? resolveIndex(actions, actionKey(ACTION_TYPE.REVEAL))
-    : resolveIndex(actions, actionKey(ACTION_TYPE.DECLINE_REVEAL));
-}
-
-async function modelIndex(
-  observation: BridgeObservation,
-  client: ModelClient,
-  search: SearchConfig | null,
-  game: GameState,
-  seat: Seat,
-  phase: BridgePhase,
-): Promise<number> {
-  const teacher = heuristicIndex(game, seat, phase, observation.actions);
-  let prediction;
-  try {
-    prediction = await client.predict(observation, { mustInclude: teacher });
-  } catch (error) {
-    modelErrors += 1;
-    throw error;
-  }
-  const { subset, indexMap, policy } = prediction;
-
-  const priorIndex = policyArgmax(policy, subset);
-
-  if (
-    search
-    && phase === 'play'
-    && game.round
-    && subset.length >= 2
-    && subset.length <= search.maxActions
-  ) {
-    const teacherInSubset = indexMap.indexOf(teacher);
-    const decision = await searchChoose(
-      game,
-      seat,
-      subset,
-      policy,
-      teacherInSubset >= 0 ? teacherInSubset : priorIndex,
-      {
-        topK: search.topK,
-        rollouts: search.rollouts,
-        maxActions: search.maxActions,
-        priorWeight: search.priorWeight,
-        seed: game.roundNumber * 1009
-          + seat * 131
-          + game.round.history.length * 17
-          + game.round.trick.passes * 7
-          + game.round.players[seat].hand.length,
-      },
-    );
-    return indexMap[decision.index] ?? 0;
-  }
-
-  return indexMap[priorIndex] ?? 0;
-}
-
-function actorFor(game: GameState): Seat | null {
-  if (game.phase === 'playing') return game.round?.turn ?? null;
-  if (game.phase === 'returning' && game.inter) {
-    const entry = Object.entries(game.inter.pendingReturn)
-      .find(([, count]) => count > 0);
-    return entry ? Number(entry[0]) as Seat : null;
-  }
-  if (game.phase === 'picking' && game.inter) {
-    return game.inter.pickSequence[game.inter.pickIndex] ?? null;
-  }
-  return null;
-}
-
-function phaseFor(game: GameState): BridgePhase | null {
-  if (game.phase === 'playing') return 'play';
-  if (game.phase === 'returning') return 'return';
-  if (game.phase === 'picking') return 'pick';
-  return null;
-}
-
-function applyOrThrow(game: GameState, action: GameAction): GameState {
-  const result = applyGameAction(game, action);
-  if (!result.ok) throw new Error(`benchmark action failed: ${result.error}`);
-  return result.state;
-}
-
-interface GameResult {
-  win: boolean;
-  top2: boolean;
-  rank: number;
-  scoreDiff: number;
-}
-
-async function runGame(
-  gameIndex: number,
-  modelSeat: Seat,
-  client: ModelClient,
-  target: number,
-  maxRounds: number,
-  seed: number,
-  search: SearchConfig | null,
-): Promise<GameResult> {
-  let game = applyOrThrow(
-    createGame({ target, seed: seed + gameIndex * 101 }),
-    { type: 'START_ROUND' },
-  );
-  let revealConsidered = false;
-  let roundsStarted = 1;
-  let steps = 0;
-
-  while (game.phase !== 'matchOver' && steps < 5000) {
-    steps += 1;
-
-    if (game.phase === 'lobby') {
-      game = applyOrThrow(game, { type: 'START_ROUND' });
-      revealConsidered = false;
-      roundsStarted += 1;
-      continue;
-    }
-    if (game.phase === 'roundOver') {
-      if (roundsStarted >= maxRounds) break;
-      game = applyOrThrow(game, { type: 'START_ROUND' });
-      revealConsidered = false;
-      roundsStarted += 1;
-      continue;
-    }
-
-    const round = game.round;
-    if (!round) break;
-
-    if (
-      !revealConsidered
-      && round.teams.solo
-      && round.teams.soloSeat !== undefined
-      && !round.revealedSolo
-      && canReveal(game, round.teams.soloSeat)
-    ) {
-      const soloSeat = round.teams.soloSeat;
-      const observation = buildObservation(game, soloSeat, 'reveal');
-      if (observation) {
-        const index = soloSeat === modelSeat
-          ? await modelIndex(observation, client, null, game, soloSeat, 'reveal')
-          : heuristicIndex(game, soloSeat, 'reveal', observation.actions);
-        const action = observation.actions[index] ?? observation.actions[0];
-        if (action.type === ACTION_TYPE.REVEAL) {
-          game = applyOrThrow(game, { type: 'REVEAL', player: soloSeat });
-        }
-      }
-      revealConsidered = true;
-      continue;
-    }
-
-    const seat = actorFor(game);
-    const phase = phaseFor(game);
-    if (seat === null || phase === null) break;
-    const observation = buildObservation(game, seat, phase);
-    if (!observation) break;
-    const index = seat === modelSeat
-      ? await modelIndex(observation, client, search, game, seat, phase)
-      : heuristicIndex(game, seat, phase, observation.actions);
-    const action = observation.actions[index] ?? observation.actions[0];
-    const gameAction = toGameAction(seat, action);
-    if (!gameAction) break;
-    game = applyOrThrow(game, gameAction);
-  }
-
-  const standings = rankByScore(game.scores);
-  const modelRank = standings.find((standing) => standing.seat === modelSeat)?.rank ?? 4;
-  const otherScores = ([0, 1, 2, 3] as Seat[])
-    .filter((seat) => seat !== modelSeat)
-    .map((seat) => game.scores[seat]);
-  return {
-    win: modelRank === 1,
-    top2: modelRank <= 2,
-    rank: modelRank,
-    scoreDiff: game.scores[modelSeat] - Math.max(...otherScores),
-  };
-}
 
 function arg(name: string, fallback: string): string {
   const index = process.argv.indexOf(`--${name}`);
@@ -274,29 +39,45 @@ async function main(): Promise<void> {
   let top2 = 0;
   let rankSum = 0;
   let scoreDiffSum = 0;
+  let modelMs = 0;
+  let searchMs = 0;
+  let decisions = 0;
   const ranks: number[] = [];
   const scoreDiffs: number[] = [];
 
   for (let gameIndex = 0; gameIndex < games; gameIndex += 1) {
     const modelSeat = (gameIndex % 4) as Seat;
-    const result = await runGame(
-      gameIndex,
-      modelSeat,
-      client,
-      target,
-      maxRounds,
-      seed,
-      search,
-    );
-    wins += result.win ? 1 : 0;
-    top2 += result.top2 ? 1 : 0;
-    rankSum += result.rank;
-    scoreDiffSum += result.scoreDiff;
-    ranks.push(result.rank);
-    scoreDiffs.push(result.scoreDiff);
+    const models = new Map<Seat, ModelClient>([[modelSeat, client]]);
+    let outcome;
+    try {
+      outcome = await playHarnessGame({
+        target,
+        maxRounds,
+        seed: seed + gameIndex * 101,
+        search,
+        models,
+      });
+    } catch (error) {
+      modelErrors += 1;
+      throw error;
+    }
+    const rank = outcome.ranks[modelSeat];
+    const otherScores = ([0, 1, 2, 3] as Seat[])
+      .filter((seat) => seat !== modelSeat)
+      .map((seat) => outcome.scores[seat]);
+    const scoreDiff = outcome.scores[modelSeat] - Math.max(...otherScores);
+    wins += rank === 1 ? 1 : 0;
+    top2 += rank <= 2 ? 1 : 0;
+    rankSum += rank;
+    scoreDiffSum += scoreDiff;
+    modelMs += outcome.timing.modelMs;
+    searchMs += outcome.timing.searchMs;
+    decisions += outcome.timing.decisions;
+    ranks.push(rank);
+    scoreDiffs.push(scoreDiff);
     console.error(
       `[benchmark] game ${gameIndex + 1}/${games} seat=${modelSeat} `
-      + `rank=${result.rank} scoreDiff=${result.scoreDiff.toFixed(2)}`,
+      + `rank=${rank} scoreDiff=${scoreDiff.toFixed(2)}`,
     );
   }
 
@@ -313,6 +94,13 @@ async function main(): Promise<void> {
     target,
     max_rounds: maxRounds,
     search,
+    timing: {
+      decisions,
+      model_ms: modelMs,
+      search_ms: searchMs,
+      model_ms_per_decision: decisions > 0 ? modelMs / decisions : 0,
+      search_ms_per_decision: decisions > 0 ? searchMs / decisions : 0,
+    },
     ranks,
     score_diffs: scoreDiffs,
   };
