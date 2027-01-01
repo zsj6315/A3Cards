@@ -108,6 +108,35 @@ export function determinize(
   };
 }
 
+/** 在一个已经确定化的世界里执行候选动作并用启发式策略打到本局结束。 */
+export function rolloutInWorld(
+  world: RoundState,
+  seat: Seat,
+  action: BridgeAction,
+): number | null {
+  const applied = action.type === ACTION_TYPE.PASS
+    ? passRound(world, seat)
+    : playRound(world, seat, action.cards);
+  if (!applied.ok) return null;
+
+  let state = applied.state;
+  let guard = 0;
+  while (state.phase === 'playing' && guard < 400) {
+    guard += 1;
+    const actor = state.turn;
+    const decision = AI_PLAYERS[actor].choosePlay(state);
+    if (!decision) return null;
+    const next = 'pass' in decision
+      ? passRound(state, actor)
+      : playRound(state, actor, decision.play.cards);
+    if (!next.ok) return null;
+    state = next.state;
+  }
+
+  if (!state.result) return null;
+  return scoreRound(state.result)[seat];
+}
+
 /** 在一个确定化世界里执行候选动作并用启发式策略打到本局结束，返回本座位得分。 */
 export function rolloutValue(
   round: RoundState,
@@ -121,40 +150,50 @@ export function rolloutValue(
     rolloutStats.aborted += 1;
     return null;
   }
+  const value = rolloutInWorld(world, seat, action);
+  if (value === null) rolloutStats.aborted += 1;
+  return value;
+}
 
-  const applied = action.type === ACTION_TYPE.PASS
-    ? passRound(world, seat)
-    : playRound(world, seat, action.cards);
-  if (!applied.ok) {
-    rolloutStats.aborted += 1;
-    return null;
+/**
+ * 采样若干确定化世界，供所有候选动作共享（common random numbers）。
+ *
+ * 候选之间用同一批世界评估，Q 差值的方差大幅下降，同样的 rollout 预算下
+ * 比较更可靠。
+ */
+export function sampleWorlds(
+  round: RoundState,
+  seat: Seat,
+  count: number,
+  rng: () => number,
+): RoundState[] {
+  const worlds: RoundState[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const world = determinize(round, seat, rng);
+    if (world) worlds.push(world);
   }
+  return worlds;
+}
 
-  let state = applied.state;
-  let guard = 0;
-  while (state.phase === 'playing' && guard < 400) {
-    guard += 1;
-    const actor = state.turn;
-    const decision = AI_PLAYERS[actor].choosePlay(state);
-    if (!decision) {
+/** 在共享世界上评估一个候选动作的平均得分。 */
+export function evaluateInWorlds(
+  worlds: readonly RoundState[],
+  seat: Seat,
+  action: BridgeAction,
+): number | null {
+  let sum = 0;
+  let seen = 0;
+  for (const world of worlds) {
+    rolloutStats.rollouts += 1;
+    const value = rolloutInWorld(world, seat, action);
+    if (value === null) {
       rolloutStats.aborted += 1;
-      return null;
+      continue;
     }
-    const next = 'pass' in decision
-      ? passRound(state, actor)
-      : playRound(state, actor, decision.play.cards);
-    if (!next.ok) {
-      rolloutStats.aborted += 1;
-      return null;
-    }
-    state = next.state;
+    sum += value;
+    seen += 1;
   }
-
-  if (!state.result) {
-    rolloutStats.aborted += 1;
-    return null;
-  }
-  return scoreRound(state.result)[seat];
+  return seen > 0 ? sum / seen : null;
 }
 
 export function makeRng(seed: number): () => number {

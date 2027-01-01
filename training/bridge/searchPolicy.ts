@@ -15,7 +15,7 @@ import {
   type BridgeAction,
   type BridgePhase,
 } from './legalActions.ts';
-import { rolloutValue } from './rollout.ts';
+import { evaluateInWorlds, sampleWorlds } from './rollout.ts';
 
 export interface SearchPolicyOptions {
   readonly topK: number;
@@ -97,16 +97,14 @@ export function searchChoose(
   let bestIndex = priorIndex;
   let bestScore = Number.NEGATIVE_INFINITY;
 
+  // 所有候选共享同一批确定化世界（common random numbers），Q 差值方差更小。
+  const worlds = sampleWorlds(round, seat, options.rollouts, rng);
+  if (worlds.length === 0) {
+    return { index: priorIndex, candidates, values, priorIndex };
+  }
+
   for (const index of candidates) {
-    let sum = 0;
-    let seen = 0;
-    for (let roll = 0; roll < options.rollouts; roll += 1) {
-      const value = rolloutValue(round, seat, actions[index], rng);
-      if (value === null) continue;
-      sum += value;
-      seen += 1;
-    }
-    const mean = seen > 0 ? sum / seen : null;
+    const mean = evaluateInWorlds(worlds, seat, actions[index]);
     values.push(mean);
 
     const prior = Math.log(Math.max(1e-9, policy[index] ?? 0));

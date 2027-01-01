@@ -48,7 +48,7 @@ import {
   sideSeats,
   type BridgeObservation,
 } from './observation.ts';
-import { makeRng, rolloutStats, rolloutValue } from './rollout.ts';
+import { evaluateInWorlds, makeRng, rolloutStats, sampleWorlds } from './rollout.ts';
 import { positionValue, stepReward as computeStepReward } from './reward.ts';
 
 const SEATS: readonly Seat[] = [0, 1, 2, 3];
@@ -182,18 +182,12 @@ function searchPolicy(
   if (candidates.length < 2) return oneHot(teacher, count);
 
   const values = new Map<number, number>();
+  // 所有候选共享同一批确定化世界（common random numbers），Q 差值更可信。
+  const worlds = sampleWorlds(round, seat, options.rollouts, rng);
+  if (worlds.length === 0) return oneHot(teacher, count);
   for (const index of candidates) {
-    let sum = 0;
-    let seen = 0;
-    for (let roll = 0; roll < options.rollouts; roll += 1) {
-      const value = rolloutValue(round, seat, actions[index], rng);
-      if (value === null) {
-        continue;
-      }
-      sum += value;
-      seen += 1;
-    }
-    if (seen > 0) values.set(index, sum / seen);
+    const mean = evaluateInWorlds(worlds, seat, actions[index]);
+    if (mean !== null) values.set(index, mean);
   }
   if (values.size < 2) return oneHot(teacher, count);
 
