@@ -9,6 +9,7 @@ import {
 } from '../../src/game/index.ts';
 import {
   ACTION_TYPE,
+  MODEL_ACTION_CAP,
   canReveal,
   findActionIndex,
   selectActionsForModel,
@@ -17,8 +18,16 @@ import {
   type BridgePhase,
 } from './legalActions.ts';
 import { buildObservation, type BridgeObservation } from './observation.ts';
+import { searchChoose } from './searchPolicy.ts';
 
 let modelErrors = 0;
+
+interface SearchConfig {
+  readonly rollouts: number;
+  readonly topK: number;
+  readonly priorWeight: number;
+  readonly maxActions: number;
+}
 
 function actionKey(type: number, cards: readonly string[] = []): string {
   return `${type}:${[...cards].sort().join(',')}`;
@@ -70,8 +79,17 @@ function heuristicIndex(
 async function modelIndex(
   observation: BridgeObservation,
   modelUrl: string,
+  search: SearchConfig | null,
+  game: GameState,
+  seat: Seat,
+  phase: BridgePhase,
 ): Promise<number> {
-  const { subset, indexMap } = selectActionsForModel(observation.actions);
+  const teacher = heuristicIndex(game, seat, phase, observation.actions);
+  const { subset, indexMap } = selectActionsForModel(
+    observation.actions,
+    MODEL_ACTION_CAP,
+    teacher,
+  );
   const response = await fetch(modelUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -100,6 +118,7 @@ async function modelIndex(
       `model policy length mismatch: got ${policy?.length}, expected ${subset.length}`,
     );
   }
+
   let bestIndex = -1;
   let bestValue = Number.NEGATIVE_INFINITY;
   for (let index = 0; index < policy.length; index += 1) {
@@ -110,7 +129,38 @@ async function modelIndex(
       bestIndex = index;
     }
   }
-  return bestIndex >= 0 ? indexMap[bestIndex] ?? 0 : 0;
+  const priorIndex = bestIndex >= 0 ? bestIndex : 0;
+
+  if (
+    search
+    && phase === 'play'
+    && game.round
+    && subset.length >= 2
+    && subset.length <= search.maxActions
+  ) {
+    const teacherInSubset = indexMap.indexOf(teacher);
+    const decision = searchChoose(
+      game.round,
+      seat,
+      subset,
+      policy as number[],
+      teacherInSubset >= 0 ? teacherInSubset : priorIndex,
+      {
+        topK: search.topK,
+        rollouts: search.rollouts,
+        maxActions: search.maxActions,
+        priorWeight: search.priorWeight,
+        seed: game.roundNumber * 1009
+          + seat * 131
+          + game.round.history.length * 17
+          + game.round.trick.passes * 7
+          + game.round.players[seat].hand.length,
+      },
+    );
+    return indexMap[decision.index] ?? 0;
+  }
+
+  return indexMap[priorIndex] ?? 0;
 }
 
 function actorFor(game: GameState): Seat | null {
@@ -153,6 +203,7 @@ async function runGame(
   target: number,
   maxRounds: number,
   seed: number,
+  search: SearchConfig | null,
 ): Promise<GameResult> {
   let game = applyOrThrow(
     createGame({ target, seed: seed + gameIndex * 101 }),
@@ -193,7 +244,7 @@ async function runGame(
       const observation = buildObservation(game, soloSeat, 'reveal');
       if (observation) {
         const index = soloSeat === modelSeat
-          ? await modelIndex(observation, modelUrl)
+          ? await modelIndex(observation, modelUrl, null, game, soloSeat, 'reveal')
           : heuristicIndex(game, soloSeat, 'reveal', observation.actions);
         const action = observation.actions[index] ?? observation.actions[0];
         if (action.type === ACTION_TYPE.REVEAL) {
@@ -210,7 +261,7 @@ async function runGame(
     const observation = buildObservation(game, seat, phase);
     if (!observation) break;
     const index = seat === modelSeat
-      ? await modelIndex(observation, modelUrl)
+      ? await modelIndex(observation, modelUrl, search, game, seat, phase)
       : heuristicIndex(game, seat, phase, observation.actions);
     const action = observation.actions[index] ?? observation.actions[0];
     const gameAction = toGameAction(seat, action);
@@ -244,6 +295,16 @@ async function main(): Promise<void> {
   const maxRounds = Math.max(1, Number(arg('max-rounds', '8')));
   const seed = Math.max(1, Number(arg('seed', '1')));
 
+  const searchRollouts = Math.max(0, Number(arg('search-rollouts', '0')));
+  const search: SearchConfig | null = searchRollouts > 0
+    ? {
+      rollouts: searchRollouts,
+      topK: Math.max(2, Number(arg('search-topk', '6'))),
+      priorWeight: Number(arg('search-prior', '0.15')),
+      maxActions: Math.max(2, Number(arg('search-max-actions', '24'))),
+    }
+    : null;
+
   let wins = 0;
   let top2 = 0;
   let rankSum = 0;
@@ -260,6 +321,7 @@ async function main(): Promise<void> {
       target,
       maxRounds,
       seed,
+      search,
     );
     wins += result.win ? 1 : 0;
     top2 += result.top2 ? 1 : 0;
@@ -285,6 +347,7 @@ async function main(): Promise<void> {
     seed,
     target,
     max_rounds: maxRounds,
+    search,
     ranks,
     score_diffs: scoreDiffs,
   };

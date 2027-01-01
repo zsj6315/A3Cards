@@ -441,6 +441,7 @@ export const MODEL_ACTION_CAP = 512;
 export function selectActionsForModel(
   actions: readonly BridgeAction[],
   cap: number = MODEL_ACTION_CAP,
+  mustInclude = -1,
 ): { readonly subset: BridgeAction[]; readonly indexMap: number[] } {
   if (actions.length <= cap) {
     return {
@@ -453,13 +454,14 @@ export function selectActionsForModel(
     score: proxyScore(action),
   }));
   scored.sort((a, b) => b.score - a.score || a.index - b.index);
-  const keep = scored
-    .slice(0, cap)
-    .map((entry) => entry.index)
-    .sort((a, b) => a - b);
+  const keep = new Set<number>(
+    scored.slice(0, cap).map((entry) => entry.index),
+  );
+  if (mustInclude >= 0 && mustInclude < actions.length) keep.add(mustInclude);
+  const ordered = [...keep].sort((a, b) => a - b);
   return {
-    subset: keep.map((index) => actions[index]),
-    indexMap: keep,
+    subset: ordered.map((index) => actions[index]),
+    indexMap: ordered,
   };
 }
 

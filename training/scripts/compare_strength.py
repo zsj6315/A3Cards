@@ -146,6 +146,15 @@ def main() -> None:
         "--out",
         help="write the per-game result as JSON so it can be pooled later",
     )
+    parser.add_argument(
+        "--search-rollouts",
+        type=int,
+        default=0,
+        help="rollouts per candidate action for inference-side search (0 disables)",
+    )
+    parser.add_argument("--search-topk", type=int, default=6)
+    parser.add_argument("--search-prior", type=float, default=0.15)
+    parser.add_argument("--search-max-actions", type=int, default=24)
     args = parser.parse_args()
 
     seeds = [int(value) for value in args.seeds.split(",") if value.strip()]
@@ -169,10 +178,15 @@ def main() -> None:
         print(f"[compare] seed={seed}: heuristic baseline...", flush=True)
         baseline_payload = run_harness("heuristicBaseline.ts", shared)
         print(f"[compare] seed={seed}: model benchmark...", flush=True)
-        model_payload = run_harness(
-            "benchmark.ts",
-            ["--model-url", args.model_url, *shared],
-        )
+        model_args = ["--model-url", args.model_url, *shared]
+        if args.search_rollouts > 0:
+            model_args.extend([
+                "--search-rollouts", str(args.search_rollouts),
+                "--search-topk", str(args.search_topk),
+                "--search-prior", str(args.search_prior),
+                "--search-max-actions", str(args.search_max_actions),
+            ])
+        model_payload = run_harness("benchmark.ts", model_args)
 
         model_ranks.extend(model_payload["ranks"])
         baseline_ranks.extend(baseline_payload["ranks"])

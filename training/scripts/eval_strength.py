@@ -48,6 +48,10 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--pass-bias", type=float, default=None)
+    parser.add_argument("--search-rollouts", type=int, default=0)
+    parser.add_argument("--search-topk", type=int, default=6)
+    parser.add_argument("--search-prior", type=float, default=0.15)
+    parser.add_argument("--search-max-actions", type=int, default=24)
     args = parser.parse_args()
 
     if args.pass_bias is None:
@@ -99,6 +103,13 @@ def main() -> None:
         ]
         if args.out:
             compare.extend(["--out", args.out])
+        if args.search_rollouts > 0:
+            compare.extend([
+                "--search-rollouts", str(args.search_rollouts),
+                "--search-topk", str(args.search_topk),
+                "--search-prior", str(args.search_prior),
+                "--search-max-actions", str(args.search_max_actions),
+            ])
         result = subprocess.run(compare, cwd=PROJECT_ROOT, check=False)
         if result.returncode != 0:
             raise SystemExit(f"compare_strength failed with exit {result.returncode}")
