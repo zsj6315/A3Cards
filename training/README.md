@@ -28,6 +28,9 @@ training/
     legalActions.ts  全阶段合法动作枚举与动作特征
     observation.ts   cheating-free Observation 特征导出
     selfplay.ts      使用现有 TS 规则引擎生成自博弈 JSONL
+    searchSelfplay.ts rollout 搜索改进的自博弈（软目标，可超越教师）
+    rollout.ts        确定化 + 启发式 rollout 评估核心（搜索改进与推理侧搜索共用）
+    searchPolicy.ts   推理侧搜索：模型策略选候选、rollout 期望得分做最终选择
     reward.ts        局面价值与一步收益标签
     benchmark.ts     模型 vs heuristic 强度 benchmark
     heuristicBaseline.ts 纯 heuristic 对照组（强度基线）
@@ -50,6 +53,8 @@ training/
     run_server_train.sh 生成数据并启动服务器训练
     serve_model.py      独立启动 checkpoint 模型服务（给强度对比用）
     compare_strength.py 模型 vs 启发式的配对强度对比
+    eval_strength.py   起模型服务 + 跑 compare_strength + 收尾（可透传推理侧搜索参数）
+    concat_jsonl.py    合并并行生成的数据分片
     measure_latency.py  推理延迟与峰值显存测量
     profile_tribute_latency.py 贡牌阶段耗时分解（传输 vs 推理）
     inspect_action_counts.py 各阶段合法动作数分布
@@ -507,55 +512,61 @@ python -m training.a3_ai.evaluate \
 注意：`policy_top1` 只表示“和启发式 one-hot 目标一致的比例”，不代表强度；
 真正的强度要看 `strength.win_rate`，而且必须配对照组和置信区间。
 
-### 强度对比：当前模型弱于启发式
+### 强度对比：从“弱于启发式”到“显著强于启发式”
 
 `training/bridge/heuristicBaseline.ts` 生成“纯启发式对照组”，
-`training/scripts/compare_strength.py` 用同种子、同座位轮换做配对比较：
+`training/scripts/compare_strength.py` 用同种子、同座位轮换做配对比较
+（`eval_strength.py` 会自动起停模型服务，并可透传推理侧搜索参数）：
 
 ```bash
-# 1. 起模型服务
-python -m training.scripts.serve_model \
-  --checkpoint training/runs/a3-ai-first-20261231-193111/best.pt --port 8777
+# 单个 checkpoint + 推理侧搜索（rollouts=0 即纯策略）
+python training/scripts/eval_strength.py \
+  --checkpoint training/runs/a3-ai-v4-search-20270101-111009/best.pt \
+  --games 120 --seeds 11 --search-rollouts 6 --search-topk 6 --search-prior 0.15 \
+  --out training/strength/final_v4s6_seed11.json
 
-# 2. 配对对比（多种子会池化统计），--out 落盘每局结果以便事后汇总
-python training/scripts/compare_strength.py \
-  --model-url http://127.0.0.1:8777/predict \
-  --games 40 --target 5 --max-rounds 4 --seeds 150 \
-  --out training/strength/seed150.json
-
-python training/scripts/compare_strength.py \
-  --model-url http://127.0.0.1:8777/predict \
-  --games 160 --target 5 --max-rounds 4 --seeds 777 \
-  --out training/strength/seed777.json
-
-python training/scripts/compare_strength.py \
-  --model-url http://127.0.0.1:8777/predict \
-  --games 120 --target 5 --max-rounds 4 --seeds 11,22,33,44,55 \
-  --out training/strength/seeds11-55.json
-
-# 3. 汇总三批结果（配对统计）
+# 汇总（配对统计）
 python training/scripts/summarize_strength_runs.py \
-  --runs training/strength/seed150.json training/strength/seed777.json training/strength/seeds11-55.json
+  --runs training/strength/final_v4s6_seed*.json
 ```
 
-累计 800 局（150/777/11-55 三批并集）的结论：
+#### 迭代记录（同口径配对评估）
+
+| 版本 | 方法 | 胜率（模型 / 基线） | 结论 |
+|---|---|---|---|
+| v1 `a3-ai-first` | 纯 one-hot 模仿 + 四相位均分采样 + 200 步 | 800 局 0.2587 / 0.3200 | 显著弱于基线 |
+| v2 `a3-ai-v2` | policy 主导损失 + 相位按样本采样 + warmup/cosine + 6 万样本（holdout top1 0.689→0.867） | 180 局 0.206 / 0.350 | 模仿更准，强度更差 |
+| v3 `a3-ai-v3-warm` | 在 rollout 搜索改进的软目标上微调 | 180 局 0.372 / 0.350 | 与基线打平 |
+| v4 `a3-ai-v4-search` | 更大更高质量的搜索目标数据（3.7 万样本，rollout 8） | — | 供推理侧搜索使用 |
+| **v4 + 推理侧搜索** | 模型策略选候选 + 共享确定化世界的 rollout 评估 | **800 局 0.554 / 0.320** | **显著强于基线** |
+
+最终 800 局（seed150 40 + seed777 160 + seeds 11/22/33/44/55 各 120）：
 
 ```text
-model    win_rate=0.2587
-baseline win_rate=0.3200     （全启发式基线实测水平，不是“随机水平”）
-配对名次：模型胜 216 / 平 321 / 基线胜 263
-符号检验 n=479 k=216 双尾 p=0.0355
-配对 Bootstrap 95% CI（胜率差）= [-0.0988, -0.0225]
+model    win_rate=0.554  avg_rank=1.630
+baseline win_rate=0.320  avg_rank=2.279
+配对名次：模型胜 373 / 平 326 / 基线胜 101
+符号检验 n=474 k=101 双尾 p<0.0001
+配对 Bootstrap 95% CI（胜率差）= [+0.1913, +0.2750]
 ```
 
-**置信区间不含 0：当前 checkpoint 显著弱于线上已在用的启发式 `AiPlayer`**。
-原因：策略目标就是启发式的 one-hot，模型只是在拟合它，本身没有超越启发式的信号。
+**置信区间不含 0 且远高于 0：模型 + 推理侧搜索显著强于启发式 `AiPlayer`。**
+
+三条关键结论：
+
+1. 纯模仿的上限就是教师：把 holdout `policy_top1` 从 0.689 提到 0.867，胜率反而从 0.256 掉到 0.206
+   —— 模型在“该过牌 / 该出牌”上更自信地犯错。
+2. 要突破上限必须换目标：`searchSelfplay.ts` 用确定化 + 启发式 rollout 评估候选动作，
+   把 Q 值 softmax 作为软目标，模型学到的是比教师更好的动作。
+3. 推理侧再叠一层共享确定化世界的 rollout 搜索（`searchPolicy.ts`）收益最大，
+   因为候选之间用同一批世界评估，Q 差值方差小得多。
 
 > 口径说明：2v2 团队计分下同队可以并列第一，“4 人局随机水平 = 0.25”不成立；
 > 这里比较的是**全启发式基线的实测胜率**，不是理论随机水平。
 > 置信区间为**配对** bootstrap（同一局内模型与基线对比），不可与非配对区间混用。
 
-所以现在**不要**用这个 checkpoint 替换游戏里的 `AiPlayer`。
+当前对局里的机器人仍是启发式 `AiPlayer`；模型 + 搜索尚未接入线上对局，
+评估口径见 `training/bridge/benchmark.ts --search-*`。
 
 ### 推理延迟（RTX 4060，分块打分 + 向量化 collate 后）
 
