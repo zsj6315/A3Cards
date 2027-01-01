@@ -112,6 +112,12 @@ class ModelServer:
         server = self
 
         class Handler(BaseHTTPRequestHandler):
+            # Keep-alive: the TypeScript harness reuses one pooled connection for
+            # many predictions, so HTTP/1.0's "close after every response" would
+            # reset the socket between requests.
+            protocol_version = "HTTP/1.1"
+            timeout = 60
+
             def _send(self, code: int, payload: dict[str, Any]) -> None:
                 body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
                 self.send_response(code)

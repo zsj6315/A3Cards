@@ -2,20 +2,32 @@
  * 搜索改进的自博弈数据生成（rollout policy improvement）。
  *
  * 与 selfplay.ts 的区别：出牌阶段的策略目标不再直接模仿启发式教师，而是对
- * 候选动作做「确定化 + 启发式 rollout」评估，用 Q 值的 softmax 作为软目标。
- * rollout 策略就是教师本身，所以改进后的目标在期望意义上不弱于教师，
+ * 候选动作做「确定化 + rollout」评估，用 Q 值的 softmax 作为软目标。
+ * rollout 策略默认是教师本身，所以改进后的目标在期望意义上不弱于教师，
  * 这是纯模仿（上限 = 教师）之外唯一能超越基线的路径。
  *
  * 关键点：
  * - 确定化只使用公开信息（自己的手牌 + 已出牌历史）重排未知牌，身份牌持有者
  *   按公开信息推断，因此目标不会依赖模型看不到的隐藏信息。
- * - 行为策略默认仍是教师（保持状态分布贴近教师），可通过 --behavior search 改为
- *   按搜索结果行动。
+ * - 行为策略可选 teacher / search / model / model-search：
+ *   - teacher      启发式教师（v2/v3/v4 的口径）
+ *   - search       搜索软目标的 argmax
+ *   - model        策略网络 argmax（M1-net）
+ *   - model-search 模型候选 + rollout 评估的 argmax（M1-sys）
+ *   后两种让数据落在模型自己的状态分布上（on-policy），这是「用 M1 教 M2」
+ *   能否生效的前提。
+ * - rollout 基础策略可选 teacher / model：把模型放进 rollout 会提高策略改进
+ *   的下界（策略迭代的第二个增益通道）。
  *
  * 用法：
  *   npx tsx training/bridge/searchSelfplay.ts \
  *     --matches 20 --target 5 --max-rounds 8 --max-samples 20000 \
  *     --rollouts 6 --max-candidates 6 --out training/data/search.jsonl
+ *
+ *   npx tsx training/bridge/searchSelfplay.ts \
+ *     --behavior model-search --teacher model --rollout-policy teacher \
+ *     --model-url http://127.0.0.1:8777/predict \
+ *     --matches 200 --max-samples 20000 --out training/data/m2.jsonl
  */
 
 import fs from 'node:fs';
@@ -30,7 +42,6 @@ import {
   type GameAction,
   type GameState,
   type RoundResult,
-  type RoundState,
   type Seat,
   type Standing,
 } from '../../src/game/index.ts';
@@ -38,6 +49,7 @@ import {
   ACTION_TYPE,
   canReveal,
   findActionIndex,
+  proxyScore,
   toGameAction,
   type BridgeAction,
   type BridgePhase,
@@ -48,10 +60,22 @@ import {
   sideSeats,
   type BridgeObservation,
 } from './observation.ts';
-import { evaluateInWorlds, makeRng, rolloutStats, sampleWorlds } from './rollout.ts';
+import { ModelClient, policyArgmax } from './modelClient.ts';
+import {
+  evaluateInWorlds,
+  makeRng,
+  rolloutStats,
+  sampleWorlds,
+  teacherRolloutPolicy,
+  type RolloutPolicy,
+} from './rollout.ts';
 import { positionValue, stepReward as computeStepReward } from './reward.ts';
 
 const SEATS: readonly Seat[] = [0, 1, 2, 3];
+
+type BehaviorMode = 'teacher' | 'search' | 'model' | 'model-search';
+type TeacherMode = 'heuristic' | 'model';
+type RolloutMode = 'teacher' | 'model';
 
 interface SearchOptions {
   readonly rollouts: number;
@@ -60,6 +84,12 @@ interface SearchOptions {
   readonly temperature: number;
   readonly teacherMix: number;
   readonly minMargin: number;
+  readonly priorWeight: number;
+  /**
+   * rollout 基础策略工厂：每个候选动作评估时新建一份，让模型策略的调用预算
+   * 按候选独立计算。
+   */
+  readonly rolloutPolicy: () => RolloutPolicy;
 }
 
 interface RawSample {
@@ -84,6 +114,7 @@ const stats = {
   aborted: 0,
   fallbacks: 0,
   qGainSum: 0,
+  modelCalls: 0,
 };
 
 function actionKey(type: number, cards: readonly string[] = []): string {
@@ -109,15 +140,22 @@ function teacherIndex(
     if ('pass' in decision) {
       return resolveIndex(actions, actionKey(ACTION_TYPE.PASS));
     }
-    return resolveIndex(actions, actionKey(ACTION_TYPE.PLAY, decision.play.cards));
+    return resolveIndex(
+      actions,
+      actionKey(ACTION_TYPE.PLAY, decision.play.cards),
+    );
   }
   if (phase === 'return') {
     const cards = ai.chooseReturn(game);
-    return cards ? resolveIndex(actions, actionKey(ACTION_TYPE.RETURN, cards)) : 0;
+    return cards
+      ? resolveIndex(actions, actionKey(ACTION_TYPE.RETURN, cards))
+      : 0;
   }
   if (phase === 'pick') {
     const card = ai.choosePick(game);
-    return card ? resolveIndex(actions, actionKey(ACTION_TYPE.PICK, [card])) : 0;
+    return card
+      ? resolveIndex(actions, actionKey(ACTION_TYPE.PICK, [card]))
+      : 0;
   }
   if (phase === 'reveal') {
     return ai.shouldRevealSolo(game)
@@ -131,28 +169,55 @@ function teacherIndex(
 /* 搜索改进的策略目标                                                   */
 /* ------------------------------------------------------------------ */
 
-function proxyScore(action: BridgeAction): number {
-  if (action.type === ACTION_TYPE.PASS) return 0;
-  const feats = action.feats;
-  const cardsUsed = (feats[13] ?? 0) * 13;
-  const structureDelta = (feats[20] ?? 0) * 50;
-  const control = (feats[21] ?? 0) * 50;
-  return cardsUsed * 6 + structureDelta * 1.5 - control * 0.8;
+/**
+ * 用策略网络作为 rollout 基础策略。
+ *
+ * 模型推理是网络往返，比启发式慢两个数量级，因此每次 rollout 只允许前
+ * ``callBudget`` 个决策用模型，之后回落到启发式教师——rollout 的价值主要来自
+ * 前几次决策，之后的局面往往已经定型。
+ */
+function modelRolloutPolicy(client: ModelClient, callBudget: number): RolloutPolicy {
+  let calls = 0;
+  return async (world, seat) => {
+    if (calls >= callBudget) return teacherRolloutPolicy(world, seat);
+    calls += 1;
+    const observation = buildObservation(world.game, seat, 'play');
+    if (!observation || observation.actions.length === 0) return null;
+    const actions = observation.actions;
+    const teacher = teacherIndex(world.game, seat, 'play', actions);
+    const view = await client.predict(observation, { mustInclude: teacher });
+    const index = view.indexMap[policyArgmax(view.policy, view.subset)] ?? 0;
+    const action = actions[index] ?? actions[0];
+    if (action.type === ACTION_TYPE.PASS) return { kind: 'pass' };
+    return { kind: 'play', cards: action.cards };
+  };
 }
 
+/**
+ * 候选集：启发式教师的动作 ∪ 过牌 ∪ （模型的 top-K 或代理分数 top-K）。
+ *
+ * 有模型策略时用模型 top-K，因为模型的先验比代理分数可靠得多；这也正是推理侧
+ * 搜索（M1-sys）实际评估的候选集。
+ */
 function candidateIndices(
   actions: readonly BridgeAction[],
   teacher: number,
+  modelPolicy: readonly number[] | null,
   maxCandidates: number,
 ): number[] {
   const chosen = new Set<number>([teacher]);
   const passIndex = actions.findIndex((action) => action.type === ACTION_TYPE.PASS);
   if (passIndex >= 0) chosen.add(passIndex);
 
-  const others = actions
-    .map((action, index) => ({ index, score: proxyScore(action) }))
-    .filter((entry) => !chosen.has(entry.index))
-    .sort((a, b) => b.score - a.score);
+  const others = modelPolicy
+    ? actions
+      .map((_, index) => ({ index, score: modelPolicy[index] ?? 0 }))
+      .filter((entry) => !chosen.has(entry.index))
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+    : actions
+      .map((action, index) => ({ index, score: proxyScore(action) }))
+      .filter((entry) => !chosen.has(entry.index))
+      .sort((a, b) => b.score - a.score || a.index - b.index);
 
   for (const entry of others) {
     if (chosen.size >= maxCandidates) break;
@@ -167,54 +232,131 @@ function oneHot(index: number, length: number): number[] {
   return values;
 }
 
-function searchPolicy(
-  round: RoundState,
+/** 把模型返回的子集概率铺回完整合法动作列表。 */
+function policyOverActions(
+  actions: readonly BridgeAction[],
+  indexMap: readonly number[],
+  policy: readonly number[],
+): number[] {
+  const full = new Array<number>(actions.length).fill(0);
+  for (let index = 0; index < indexMap.length; index += 1) {
+    const original = indexMap[index];
+    if (original >= 0 && original < full.length) {
+      full[original] = policy[index] ?? 0;
+    }
+  }
+  return full;
+}
+
+interface SearchOutcome {
+  /** 候选动作的 Q 值（rollout 期望得分）。 */
+  readonly values: Map<number, number>;
+  /** 候选动作的最终分数（Q + 先验奖励）。 */
+  readonly scores: Map<number, number>;
+  /** Q 值最高的候选下标。 */
+  readonly bestIndex: number;
+  /** 最终分数最高的候选下标（推理侧搜索 M1-sys 的决策）。 */
+  readonly bestScoreIndex: number;
+  readonly teacherValue: number | undefined;
+  readonly bestValue: number;
+}
+
+async function evaluateCandidates(
+  game: GameState,
   seat: Seat,
   actions: readonly BridgeAction[],
-  teacher: number,
+  candidates: readonly number[],
+  modelPolicy: readonly number[] | null,
   options: SearchOptions,
   rng: () => number,
-): number[] {
-  const count = actions.length;
-  if (count < 2 || count > options.maxActions) return oneHot(teacher, count);
-
-  const candidates = candidateIndices(actions, teacher, options.maxCandidates);
-  if (candidates.length < 2) return oneHot(teacher, count);
+): Promise<SearchOutcome | null> {
+  // 所有候选共享同一批确定化世界（common random numbers），Q 差值更可信。
+  const worlds = sampleWorlds(game, seat, options.rollouts, rng);
+  if (worlds.length === 0) return null;
 
   const values = new Map<number, number>();
-  // 所有候选共享同一批确定化世界（common random numbers），Q 差值更可信。
-  const worlds = sampleWorlds(round, seat, options.rollouts, rng);
-  if (worlds.length === 0) return oneHot(teacher, count);
+  const rolloutPolicy = options.rolloutPolicy();
   for (const index of candidates) {
-    const mean = evaluateInWorlds(worlds, seat, actions[index]);
+    const mean = await evaluateInWorlds(
+      worlds,
+      seat,
+      actions[index],
+      rolloutPolicy,
+    );
     if (mean !== null) values.set(index, mean);
   }
-  if (values.size < 2) return oneHot(teacher, count);
+  if (values.size < 2) return null;
 
-  stats.searched += 1;
-  let best = Number.NEGATIVE_INFINITY;
-  let bestIndex = teacher;
+  const scores = new Map<number, number>();
   for (const [index, value] of values) {
-    if (value > best) {
-      best = value;
+    const prior = modelPolicy
+      ? options.priorWeight * Math.log(Math.max(1e-9, modelPolicy[index] ?? 0))
+      : 0;
+    scores.set(index, value + prior);
+  }
+
+  let bestIndex = candidates[0];
+  let bestValue = Number.NEGATIVE_INFINITY;
+  for (const [index, value] of values) {
+    if (value > bestValue) {
+      bestValue = value;
       bestIndex = index;
     }
   }
 
-  const teacherValue = values.get(teacher);
-  if (teacherValue !== undefined) {
-    stats.qGainSum += best - teacherValue;
-    if (bestIndex !== teacher && best - teacherValue >= options.minMargin) {
-      stats.improved += 1;
-    } else {
-      bestIndex = teacher;
+  let bestScoreIndex = bestIndex;
+  let bestScore = Number.NEGATIVE_INFINITY;
+  for (const [index, score] of scores) {
+    if (score > bestScore) {
+      bestScore = score;
+      bestScoreIndex = index;
     }
   }
-  if (bestIndex === teacher && options.teacherMix >= 1) return oneHot(teacher, count);
+
+  return {
+    values,
+    scores,
+    bestIndex,
+    bestScoreIndex,
+    teacherValue: values.get(candidates[0]),
+    bestValue,
+  };
+}
+
+/**
+ * 由搜索结果构造软目标。
+ *
+ * - teacherMode = 'heuristic'：与 v3/v4 一致，软目标是 softmax(Q/τ)，并向教师的
+ *   one-hot 混入 teacherMix；搜索增益不足 minMargin 时退回教师 one-hot。
+ * - teacherMode = 'model'：参考动作是「模型候选 + rollout 评估」选出的动作
+ *   （即 M1-sys 的决策），软目标是 softmax((Q + 先验奖励)/τ) 并向该参考动作混入
+ *   teacherMix。这就是在蒸馏 M1-sys 的决策分布。
+ */
+function softTarget(
+  count: number,
+  outcome: SearchOutcome,
+  reference: number,
+  options: SearchOptions,
+  teacherMode: TeacherMode,
+): number[] {
+  if (teacherMode === 'heuristic') {
+    const teacherValue = outcome.teacherValue;
+    if (
+      teacherValue !== undefined
+      && outcome.bestIndex !== reference
+      && outcome.bestValue - teacherValue < options.minMargin
+    ) {
+      return oneHot(reference, count);
+    }
+  }
 
   let total = 0;
   const weights = new Map<number, number>();
-  for (const [index, value] of values) {
+  let best = Number.NEGATIVE_INFINITY;
+  for (const value of outcome.scores.values()) {
+    if (value > best) best = value;
+  }
+  for (const [index, value] of outcome.scores) {
     const weight = Math.exp((value - best) / Math.max(1e-6, options.temperature));
     weights.set(index, weight);
     total += weight;
@@ -224,7 +366,7 @@ function searchPolicy(
   for (const [index, weight] of weights) {
     policy[index] = (1 - options.teacherMix) * (weight / total);
   }
-  policy[teacher] += options.teacherMix;
+  policy[reference] += options.teacherMix;
   return policy;
 }
 
@@ -239,37 +381,93 @@ interface Decision {
   readonly action: BridgeAction;
 }
 
-function decide(
+async function decide(
   game: GameState,
   seat: Seat,
   phase: BridgePhase,
   options: SearchOptions,
   rng: () => number,
-  behavior: 'teacher' | 'search',
-): Decision | null {
+  behavior: BehaviorMode,
+  teacherMode: TeacherMode,
+  client: ModelClient | null,
+): Promise<Decision | null> {
   const observation = buildObservation(game, seat, phase);
   if (!observation) return null;
-  const teacher = teacherIndex(game, seat, phase, observation.actions);
-  const policy = phase === 'play' && game.round
-    ? searchPolicy(game.round, seat, observation.actions, teacher, options, rng)
-    : oneHot(teacher, observation.actions.length);
+  const actions = observation.actions;
+  const teacher = teacherIndex(game, seat, phase, actions);
+
+  let modelPolicy: number[] | null = null;
+  let modelIndex = teacher;
+  if (client) {
+    stats.modelCalls += 1;
+    const view = await client.predict(observation, { mustInclude: teacher });
+    modelPolicy = policyOverActions(actions, view.indexMap, view.policy);
+    modelIndex = view.indexMap[policyArgmax(view.policy, view.subset)] ?? teacher;
+  }
+
+  const searchable = phase === 'play'
+    && game.round !== null
+    && actions.length >= 2
+    && actions.length <= options.maxActions;
+
+  let outcome: SearchOutcome | null = null;
+  if (searchable) {
+    const candidates = candidateIndices(
+      actions,
+      teacher,
+      modelPolicy,
+      options.maxCandidates,
+    );
+    if (candidates.length >= 2) {
+      outcome = await evaluateCandidates(
+        game,
+        seat,
+        actions,
+        candidates,
+        modelPolicy,
+        options,
+        rng,
+      );
+      if (outcome) {
+        stats.searched += 1;
+        const teacherValue = outcome.teacherValue;
+        if (teacherValue !== undefined) {
+          stats.qGainSum += outcome.bestValue - teacherValue;
+          if (
+            outcome.bestIndex !== teacher
+            && outcome.bestValue - teacherValue >= options.minMargin
+          ) {
+            stats.improved += 1;
+          }
+        }
+      }
+    }
+  }
+
+  // 参考动作：蒸馏目标里混入的 one-hot。
+  const reference = teacherMode === 'model'
+    ? (outcome?.bestScoreIndex ?? modelIndex)
+    : teacher;
+
+  const policy = outcome
+    ? softTarget(actions.length, outcome, reference, options, teacherMode)
+    : oneHot(reference, actions.length);
 
   let index = teacher;
   if (behavior === 'search') {
-    let best = Number.NEGATIVE_INFINITY;
-    for (let current = 0; current < policy.length; current += 1) {
-      if (policy[current] > best) {
-        best = policy[current];
-        index = current;
-      }
-    }
+    index = policyArgmax(policy, actions);
+  } else if (behavior === 'model' && modelPolicy) {
+    index = modelIndex;
+  } else if (behavior === 'model-search' && outcome) {
+    // M1-sys 的决策：先验 + rollout 期望得分最高的候选。
+    index = outcome.bestScoreIndex;
   }
 
   return {
     observation,
     index,
     policy,
-    action: observation.actions[index] ?? observation.actions[0],
+    action: actions[index] ?? actions[0],
   };
 }
 
@@ -363,13 +561,15 @@ function finalizeSamples(
   }
 }
 
-function playMatch(
+async function playMatch(
   target: number,
   seed: number,
   maxRounds: number,
   options: SearchOptions,
-  behavior: 'teacher' | 'search',
-): RawSample[] {
+  behavior: BehaviorMode,
+  teacherMode: TeacherMode,
+  client: ModelClient | null,
+): Promise<RawSample[]> {
   const rng = makeRng(seed);
   let game = applyOrThrow(createGame({ target, seed }), { type: 'START_ROUND' });
   const samples: RawSample[] = [];
@@ -406,7 +606,16 @@ function playMatch(
       && canReveal(game, round.teams.soloSeat)
     ) {
       const soloSeat = round.teams.soloSeat;
-      const decision = decide(game, soloSeat, 'reveal', options, rng, behavior);
+      const decision = await decide(
+        game,
+        soloSeat,
+        'reveal',
+        options,
+        rng,
+        behavior,
+        teacherMode,
+        client,
+      );
       if (decision) {
         const sample = pushSample(samples, game, soloSeat, 'reveal', decision);
         if (sample) {
@@ -428,7 +637,16 @@ function playMatch(
     const phase = phaseFor(game);
     if (seat === null || phase === null) break;
 
-    const decision = decide(game, seat, phase, options, rng, behavior);
+    const decision = await decide(
+      game,
+      seat,
+      phase,
+      options,
+      rng,
+      behavior,
+      teacherMode,
+      client,
+    );
     if (!decision) break;
     const sample = pushSample(samples, game, seat, phase, decision);
     if (!sample) break;
@@ -491,14 +709,38 @@ function arg(name: string, fallback: string): string {
   return process.argv[index + 1] ?? fallback;
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const matches = Math.max(1, Number(arg('matches', '2')));
   const target = Math.max(1, Number(arg('target', '5')));
   const maxSamples = Math.max(1, Number(arg('max-samples', '2000')));
   const maxRounds = Math.max(1, Number(arg('max-rounds', '8')));
   const seed = Math.max(1, Number(arg('seed', '1')));
   const out = arg('out', 'training/data/search.jsonl');
-  const behavior = arg('behavior', 'teacher') === 'search' ? 'search' : 'teacher';
+  const modelUrl = arg('model-url', '');
+  const behavior = arg('behavior', 'teacher') as BehaviorMode;
+  const teacherMode = arg('teacher', 'heuristic') as TeacherMode;
+  const rolloutMode = arg('rollout-policy', 'teacher') as RolloutMode;
+
+  if (!['teacher', 'search', 'model', 'model-search'].includes(behavior)) {
+    throw new Error(`unknown --behavior ${behavior}`);
+  }
+  if (!['heuristic', 'model'].includes(teacherMode)) {
+    throw new Error(`unknown --teacher ${teacherMode}`);
+  }
+  if (!['teacher', 'model'].includes(rolloutMode)) {
+    throw new Error(`unknown --rollout-policy ${rolloutMode}`);
+  }
+
+  const needsModel = behavior === 'model'
+    || behavior === 'model-search'
+    || teacherMode === 'model'
+    || rolloutMode === 'model';
+  if (needsModel && !modelUrl) {
+    throw new Error('--model-url is required for the selected behavior/teacher/rollout policy');
+  }
+  const client = modelUrl ? new ModelClient(modelUrl) : null;
+
+  const rolloutCallBudget = Math.max(0, Number(arg('rollout-model-calls', '3')));
 
   const options: SearchOptions = {
     rollouts: Math.max(1, Number(arg('rollouts', '6'))),
@@ -507,16 +749,22 @@ function main(): void {
     temperature: Math.max(0.05, Number(arg('temperature', '0.5'))),
     teacherMix: Math.min(1, Math.max(0, Number(arg('teacher-mix', '0.2')))),
     minMargin: Math.max(0, Number(arg('min-margin', '0.15'))),
+    priorWeight: Number(arg('prior-weight', '0.15')),
+    rolloutPolicy: rolloutMode === 'model'
+      ? () => modelRolloutPolicy(client as ModelClient, rolloutCallBudget)
+      : () => teacherRolloutPolicy,
   };
 
   const samples: RawSample[] = [];
   for (let match = 0; match < matches && samples.length < maxSamples; match += 1) {
-    const matchSamples = playMatch(
+    const matchSamples = await playMatch(
       target,
       seed + match * 101,
       maxRounds,
       options,
       behavior,
+      teacherMode,
+      client,
     );
     samples.push(...matchSamples);
   }
@@ -539,19 +787,19 @@ function main(): void {
   console.log(
     `[search] searched=${stats.searched} improved=${stats.improved} `
     + `rollouts=${rolloutStats.rollouts} aborted=${rolloutStats.aborted} `
-    + `fallbacks=${stats.fallbacks} mean_q_gain=${meanGain.toFixed(4)}`,
+    + `fallbacks=${stats.fallbacks} mean_q_gain=${meanGain.toFixed(4)} `
+    + `model_calls=${stats.modelCalls}`,
   );
   console.log(
     `[search] rollouts=${options.rollouts} candidates=${options.maxCandidates} `
     + `max_actions=${options.maxActions} temperature=${options.temperature} `
     + `teacher_mix=${options.teacherMix} min_margin=${options.minMargin} `
-    + `behavior=${behavior} seed=${seed} matches=${matches}`,
+    + `behavior=${behavior} teacher=${teacherMode} rollout_policy=${rolloutMode} `
+    + `seed=${seed} matches=${matches}`,
   );
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error) => {
   console.error(error);
   process.exit(1);
-}
+});

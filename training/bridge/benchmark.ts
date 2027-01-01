@@ -9,15 +9,14 @@ import {
 } from '../../src/game/index.ts';
 import {
   ACTION_TYPE,
-  MODEL_ACTION_CAP,
   canReveal,
   findActionIndex,
-  selectActionsForModel,
   toGameAction,
   type BridgeAction,
   type BridgePhase,
 } from './legalActions.ts';
 import { buildObservation, type BridgeObservation } from './observation.ts';
+import { ModelClient, policyArgmax } from './modelClient.ts';
 import { searchChoose } from './searchPolicy.ts';
 
 let modelErrors = 0;
@@ -78,58 +77,23 @@ function heuristicIndex(
 
 async function modelIndex(
   observation: BridgeObservation,
-  modelUrl: string,
+  client: ModelClient,
   search: SearchConfig | null,
   game: GameState,
   seat: Seat,
   phase: BridgePhase,
 ): Promise<number> {
   const teacher = heuristicIndex(game, seat, phase, observation.actions);
-  const { subset, indexMap } = selectActionsForModel(
-    observation.actions,
-    MODEL_ACTION_CAP,
-    teacher,
-  );
-  const response = await fetch(modelUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      phase: observation.phase,
-      global: observation.global,
-      cards: observation.cards,
-      players: observation.players,
-      actions: subset.map((action) => ({
-        type: action.type,
-        cards: action.cards,
-        feats: action.feats,
-        legal: action.legal,
-      })),
-    }),
-  });
-  if (!response.ok) {
+  let prediction;
+  try {
+    prediction = await client.predict(observation, { mustInclude: teacher });
+  } catch (error) {
     modelErrors += 1;
-    throw new Error(`model server HTTP ${response.status}: ${await response.text()}`);
+    throw error;
   }
-  const payload = await response.json() as { policy?: number[] };
-  const policy = payload.policy;
-  if (!Array.isArray(policy) || policy.length !== subset.length) {
-    modelErrors += 1;
-    throw new Error(
-      `model policy length mismatch: got ${policy?.length}, expected ${subset.length}`,
-    );
-  }
+  const { subset, indexMap, policy } = prediction;
 
-  let bestIndex = -1;
-  let bestValue = Number.NEGATIVE_INFINITY;
-  for (let index = 0; index < policy.length; index += 1) {
-    if (!subset[index].legal) continue;
-    const value = Number(policy[index]);
-    if (Number.isFinite(value) && value > bestValue) {
-      bestValue = value;
-      bestIndex = index;
-    }
-  }
-  const priorIndex = bestIndex >= 0 ? bestIndex : 0;
+  const priorIndex = policyArgmax(policy, subset);
 
   if (
     search
@@ -139,11 +103,11 @@ async function modelIndex(
     && subset.length <= search.maxActions
   ) {
     const teacherInSubset = indexMap.indexOf(teacher);
-    const decision = searchChoose(
-      game.round,
+    const decision = await searchChoose(
+      game,
       seat,
       subset,
-      policy as number[],
+      policy,
       teacherInSubset >= 0 ? teacherInSubset : priorIndex,
       {
         topK: search.topK,
@@ -199,7 +163,7 @@ interface GameResult {
 async function runGame(
   gameIndex: number,
   modelSeat: Seat,
-  modelUrl: string,
+  client: ModelClient,
   target: number,
   maxRounds: number,
   seed: number,
@@ -244,7 +208,7 @@ async function runGame(
       const observation = buildObservation(game, soloSeat, 'reveal');
       if (observation) {
         const index = soloSeat === modelSeat
-          ? await modelIndex(observation, modelUrl, null, game, soloSeat, 'reveal')
+          ? await modelIndex(observation, client, null, game, soloSeat, 'reveal')
           : heuristicIndex(game, soloSeat, 'reveal', observation.actions);
         const action = observation.actions[index] ?? observation.actions[0];
         if (action.type === ACTION_TYPE.REVEAL) {
@@ -261,7 +225,7 @@ async function runGame(
     const observation = buildObservation(game, seat, phase);
     if (!observation) break;
     const index = seat === modelSeat
-      ? await modelIndex(observation, modelUrl, search, game, seat, phase)
+      ? await modelIndex(observation, client, search, game, seat, phase)
       : heuristicIndex(game, seat, phase, observation.actions);
     const action = observation.actions[index] ?? observation.actions[0];
     const gameAction = toGameAction(seat, action);
@@ -290,6 +254,7 @@ function arg(name: string, fallback: string): string {
 
 async function main(): Promise<void> {
   const modelUrl = arg('model-url', 'http://127.0.0.1:8766/predict');
+  const client = new ModelClient(modelUrl);
   const games = Math.max(1, Number(arg('games', '8')));
   const target = Math.max(1, Number(arg('target', '5')));
   const maxRounds = Math.max(1, Number(arg('max-rounds', '8')));
@@ -317,7 +282,7 @@ async function main(): Promise<void> {
     const result = await runGame(
       gameIndex,
       modelSeat,
-      modelUrl,
+      client,
       target,
       maxRounds,
       seed,

@@ -3,19 +3,25 @@
  *
  * 纯策略网络即使模仿得很好，argmax 也会在约 15% 的决策上偏离教师；而 rollout
  * 改进（对候选动作取期望得分 argmax）在期望意义上不弱于 rollout 基础策略
- * （这里是启发式教师）。两者结合既保留模型的先验，又用搜索纠正系统性偏差。
+ * （默认是启发式教师，也可以换成更强的模型）。两者结合既保留模型的先验，
+ * 又用搜索纠正系统性偏差。
  *
  * 用法见 benchmark.ts 的 --search-* 参数。
  */
 
-import type { GameState, RoundState, Seat } from '../../src/game/index.ts';
+import type { GameState, Seat } from '../../src/game/index.ts';
 import {
   ACTION_TYPE,
   selectActionsForModel,
   type BridgeAction,
   type BridgePhase,
 } from './legalActions.ts';
-import { evaluateInWorlds, sampleWorlds } from './rollout.ts';
+import {
+  evaluateInWorlds,
+  sampleWorlds,
+  teacherRolloutPolicy,
+  type RolloutPolicy,
+} from './rollout.ts';
 
 export interface SearchPolicyOptions {
   readonly topK: number;
@@ -24,6 +30,8 @@ export interface SearchPolicyOptions {
   /** 模型先验的权重：score = Q(a) + priorWeight * log(policy(a))。 */
   readonly priorWeight: number;
   readonly seed: number;
+  /** rollout 基础策略，默认启发式教师。 */
+  readonly rolloutPolicy?: RolloutPolicy;
 }
 
 export interface SearchDecision {
@@ -62,20 +70,20 @@ export function candidateIndices(
  * `policy` 必须与 `actions` 等长（调用方负责按 MODEL_ACTION_CAP 裁剪并映射回原始
  * 下标）。
  */
-export function searchChoose(
-  round: RoundState,
+export async function searchChoose(
+  game: GameState,
   seat: Seat,
   actions: readonly BridgeAction[],
   policy: readonly number[],
   teacher: number,
   options: SearchPolicyOptions,
-): SearchDecision {
+): Promise<SearchDecision> {
   const priorIndex = policy.reduce(
     (best, value, index) => (value > policy[best] ? index : best),
     0,
   );
 
-  if (actions.length < 2 || actions.length > options.maxActions) {
+  if (!game.round || actions.length < 2 || actions.length > options.maxActions) {
     return { index: priorIndex, candidates: [priorIndex], values: [null], priorIndex };
   }
 
@@ -98,13 +106,14 @@ export function searchChoose(
   let bestScore = Number.NEGATIVE_INFINITY;
 
   // 所有候选共享同一批确定化世界（common random numbers），Q 差值方差更小。
-  const worlds = sampleWorlds(round, seat, options.rollouts, rng);
+  const worlds = sampleWorlds(game, seat, options.rollouts, rng);
   if (worlds.length === 0) {
     return { index: priorIndex, candidates, values, priorIndex };
   }
 
+  const rolloutPolicy = options.rolloutPolicy ?? teacherRolloutPolicy;
   for (const index of candidates) {
-    const mean = evaluateInWorlds(worlds, seat, actions[index]);
+    const mean = await evaluateInWorlds(worlds, seat, actions[index], rolloutPolicy);
     values.push(mean);
 
     const prior = Math.log(Math.max(1e-9, policy[index] ?? 0));

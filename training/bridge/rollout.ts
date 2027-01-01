@@ -1,10 +1,13 @@
 /**
- * 确定化 + 启发式 rollout：搜索改进与推理侧搜索共用的评估核心。
+ * 确定化 + rollout：搜索改进与推理侧搜索共用的评估核心。
  *
  * - 确定化只用公开信息（自己的手牌 + 已出牌历史）重排未知牌，并按公开信息推断
  *   ♠A/♠3 的持有者来重建队伍，因此评估不会依赖模型看不到的隐藏信息。
- * - rollout 策略就是启发式教师（AiPlayer），所以「对候选动作取 argmax 期望得分」
- *   在期望意义上不弱于教师。
+ * - rollout 的基础策略是可插拔的：默认是启发式教师（AiPlayer），也可以换成策略
+ *   网络。基础策略越强，「对候选动作取 argmax 期望得分」的改进下界越高，这是
+ *   策略迭代（用 M1 教 M2）的主要增益通道之一。
+ * - 世界里保留了真实对局的分数、轮次等上下文，只有手牌被重排，因此模型在 rollout
+ *   里看到的观测分布与真实对局一致。
  */
 
 import { AiPlayer } from '../../src/ai/AiPlayer.ts';
@@ -16,6 +19,7 @@ import {
   scoreRound,
   shuffle,
   type Card,
+  type GameState,
   type RoundState,
   type Seat,
   type Teams,
@@ -28,6 +32,30 @@ const AI_PLAYERS = SEATS.map((seat) => new AiPlayer(seat));
 export const rolloutStats = {
   rollouts: 0,
   aborted: 0,
+};
+
+/** 一个确定化世界：真实对局上下文 + 被重排过的手牌。 */
+export interface RolloutWorld {
+  readonly game: GameState;
+  readonly round: RoundState;
+}
+
+/** rollout 中某个座位选择的下一步。 */
+export type RolloutChoice =
+  | { readonly kind: 'play'; readonly cards: string[] }
+  | { readonly kind: 'pass' };
+
+export type RolloutPolicy = (
+  world: RolloutWorld,
+  seat: Seat,
+) => RolloutChoice | null | Promise<RolloutChoice | null>;
+
+/** 启发式教师作为 rollout 基础策略。 */
+export const teacherRolloutPolicy: RolloutPolicy = (world, seat) => {
+  const decision = AI_PLAYERS[seat].choosePlay(world.round);
+  if (!decision) return null;
+  if ('pass' in decision) return { kind: 'pass' };
+  return { kind: 'play', cards: [...decision.play.cards] };
 };
 
 export function publicIdentityHolders(
@@ -108,51 +136,53 @@ export function determinize(
   };
 }
 
-/** 在一个已经确定化的世界里执行候选动作并用启发式策略打到本局结束。 */
-export function rolloutInWorld(
-  world: RoundState,
-  seat: Seat,
-  action: BridgeAction,
-): number | null {
-  const applied = action.type === ACTION_TYPE.PASS
-    ? passRound(world, seat)
-    : playRound(world, seat, action.cards);
-  if (!applied.ok) return null;
-
-  let state = applied.state;
-  let guard = 0;
-  while (state.phase === 'playing' && guard < 400) {
-    guard += 1;
-    const actor = state.turn;
-    const decision = AI_PLAYERS[actor].choosePlay(state);
-    if (!decision) return null;
-    const next = 'pass' in decision
-      ? passRound(state, actor)
-      : playRound(state, actor, decision.play.cards);
-    if (!next.ok) return null;
-    state = next.state;
-  }
-
-  if (!state.result) return null;
-  return scoreRound(state.result)[seat];
+/** 把确定化后的轮次接回真实对局上下文。 */
+export function makeWorld(game: GameState, round: RoundState): RolloutWorld {
+  return {
+    game: { ...game, phase: 'playing', round, inter: null },
+    round,
+  };
 }
 
-/** 在一个确定化世界里执行候选动作并用启发式策略打到本局结束，返回本座位得分。 */
-export function rolloutValue(
-  round: RoundState,
+export function determinizeWorld(
+  game: GameState,
+  seat: Seat,
+  rng: () => number,
+): RolloutWorld | null {
+  if (!game.round) return null;
+  const round = determinize(game.round, seat, rng);
+  if (!round) return null;
+  return makeWorld(game, round);
+}
+
+/** 在一个已经确定化的世界里执行候选动作并用基础策略打到本局结束。 */
+export async function rolloutInWorld(
+  world: RolloutWorld,
   seat: Seat,
   action: BridgeAction,
-  rng: () => number,
-): number | null {
-  rolloutStats.rollouts += 1;
-  const world = determinize(round, seat, rng);
-  if (!world) {
-    rolloutStats.aborted += 1;
-    return null;
+  policy: RolloutPolicy,
+): Promise<number | null> {
+  const applied = action.type === ACTION_TYPE.PASS
+    ? passRound(world.round, seat)
+    : playRound(world.round, seat, action.cards);
+  if (!applied.ok) return null;
+
+  let round = applied.state;
+  let guard = 0;
+  while (round.phase === 'playing' && guard < 400) {
+    guard += 1;
+    const actor = round.turn;
+    const choice = await policy(makeWorld(world.game, round), actor);
+    if (!choice) return null;
+    const next = choice.kind === 'pass'
+      ? passRound(round, actor)
+      : playRound(round, actor, choice.cards);
+    if (!next.ok) return null;
+    round = next.state;
   }
-  const value = rolloutInWorld(world, seat, action);
-  if (value === null) rolloutStats.aborted += 1;
-  return value;
+
+  if (!round.result) return null;
+  return scoreRound(round.result)[seat];
 }
 
 /**
@@ -162,30 +192,31 @@ export function rolloutValue(
  * 比较更可靠。
  */
 export function sampleWorlds(
-  round: RoundState,
+  game: GameState,
   seat: Seat,
   count: number,
   rng: () => number,
-): RoundState[] {
-  const worlds: RoundState[] = [];
+): RolloutWorld[] {
+  const worlds: RolloutWorld[] = [];
   for (let index = 0; index < count; index += 1) {
-    const world = determinize(round, seat, rng);
+    const world = determinizeWorld(game, seat, rng);
     if (world) worlds.push(world);
   }
   return worlds;
 }
 
 /** 在共享世界上评估一个候选动作的平均得分。 */
-export function evaluateInWorlds(
-  worlds: readonly RoundState[],
+export async function evaluateInWorlds(
+  worlds: readonly RolloutWorld[],
   seat: Seat,
   action: BridgeAction,
-): number | null {
+  policy: RolloutPolicy,
+): Promise<number | null> {
   let sum = 0;
   let seen = 0;
   for (const world of worlds) {
     rolloutStats.rollouts += 1;
-    const value = rolloutInWorld(world, seat, action);
+    const value = await rolloutInWorld(world, seat, action, policy);
     if (value === null) {
       rolloutStats.aborted += 1;
       continue;
