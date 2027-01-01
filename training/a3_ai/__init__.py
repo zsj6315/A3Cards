@@ -1,41 +1,53 @@
-"""A3 Cards Python training package."""
+"""A3 Cards Python training package.
 
-from .features import Batch, collate, single_action_batch
-from .losses import LossWeights, compute_loss
-from .model import A3PolicyValueNet, ModelConfig, ModelOutput, masked_softmax
-from .pimc import GameEnv, PIMCConfig, PIMCPlanner
-from .schema import (
-    ACTION_FEAT_DIM,
-    CARD_FEAT_DIM,
-    CARD_IDS,
-    GLOBAL_FEAT_DIM,
-    PLAYER_FEAT_DIM,
-    Action,
-    ActionType,
-    Observation,
-    Phase,
-)
+The heavy modules (torch, numpy) are imported lazily: the strength-evaluation
+scripts only need the statistics helpers, and loading torch in every one of
+them costs ~500 MB of RAM per process -- enough to exhaust the commit limit
+when several shards run in parallel.
+"""
 
-__all__ = [
-    "ACTION_FEAT_DIM",
-    "CARD_FEAT_DIM",
-    "CARD_IDS",
-    "GLOBAL_FEAT_DIM",
-    "PLAYER_FEAT_DIM",
-    "A3PolicyValueNet",
-    "Action",
-    "ActionType",
-    "Batch",
-    "GameEnv",
-    "LossWeights",
-    "ModelConfig",
-    "ModelOutput",
-    "Observation",
-    "PIMCConfig",
-    "PIMCPlanner",
-    "Phase",
-    "collate",
-    "compute_loss",
-    "masked_softmax",
-    "single_action_batch",
-]
+from typing import Any
+
+_LAZY: dict[str, tuple[str, str]] = {
+    "Batch": (".features", "Batch"),
+    "collate": (".features", "collate"),
+    "single_action_batch": (".features", "single_action_batch"),
+    "LossWeights": (".losses", "LossWeights"),
+    "compute_loss": (".losses", "compute_loss"),
+    "A3PolicyValueNet": (".model", "A3PolicyValueNet"),
+    "ModelConfig": (".model", "ModelConfig"),
+    "ModelOutput": (".model", "ModelOutput"),
+    "masked_softmax": (".model", "masked_softmax"),
+    "GameEnv": (".pimc", "GameEnv"),
+    "PIMCConfig": (".pimc", "PIMCConfig"),
+    "PIMCPlanner": (".pimc", "PIMCPlanner"),
+    "Action": (".schema", "Action"),
+    "ActionType": (".schema", "ActionType"),
+    "Observation": (".schema", "Observation"),
+    "Phase": (".schema", "Phase"),
+    "ACTION_FEAT_DIM": (".schema", "ACTION_FEAT_DIM"),
+    "CARD_FEAT_DIM": (".schema", "CARD_FEAT_DIM"),
+    "CARD_IDS": (".schema", "CARD_IDS"),
+    "GLOBAL_FEAT_DIM": (".schema", "GLOBAL_FEAT_DIM"),
+    "PLAYER_FEAT_DIM": (".schema", "PLAYER_FEAT_DIM"),
+}
+
+
+def __getattr__(name: str) -> Any:
+    target = _LAZY.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module_name, attribute = target
+    from importlib import import_module
+
+    module = import_module(module_name, __name__)
+    value = getattr(module, attribute)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(_LAZY))
+
+
+__all__ = sorted(_LAZY)
