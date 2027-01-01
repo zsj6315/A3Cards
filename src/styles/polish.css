@@ -1,0 +1,320 @@
+/* ============================================================
+   牌桌质感层（只改样式）
+   - 不改牌面（.cm-card 由 card-motion 提供）与任何动画/过渡
+   - 只叠加背景、边框、阴影、配色与排版
+   ============================================================ */
+
+/* ---------- 桌面：绒布 + 细纹 + 暗角 ---------- */
+
+.app,
+.online-game-app {
+  background:
+    radial-gradient(115% 88% at 50% 36%, rgba(40, 132, 100, 0.5) 0%, rgba(18, 70, 54, 0.36) 46%, rgba(5, 24, 19, 0.94) 100%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.013) 0 2px, transparent 2px 6px),
+    #0b2a22;
+}
+
+/* 桌沿：中央一圈椭圆细线，暗示牌桌边界 */
+.table-layout::before {
+  position: absolute;
+  inset: 10px 11% 6px;
+  z-index: -1;
+  border: 1px solid rgba(245, 197, 66, 0.1);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 110px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+  content: '';
+  pointer-events: none;
+}
+
+/* ---------- 顶栏 ---------- */
+
+.topbar h1 {
+  color: #f4f7ff;
+  font-size: 21px;
+  letter-spacing: 0.06em;
+}
+
+.sub {
+  color: #a3b4cf;
+}
+
+.hint {
+  color: #9db0c9;
+}
+
+.phase-badge {
+  border: 1px solid rgba(245, 197, 66, 0.34);
+  background: rgba(245, 197, 66, 0.12);
+  color: #ffe9a8;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 座位信息牌：玻璃质感 + 金色轮次（不改盒模型，避免布局位移） ---------- */
+
+.seat-info {
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(16, 50, 39, 0.93), rgba(7, 26, 21, 0.93));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+.seat.active .seat-info {
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 197, 66, 0.6),
+    0 0 26px rgba(245, 197, 66, 0.26),
+    0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+.seat-name {
+  color: #f1f5ff;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.seat-stats {
+  color: #9db0c9;
+}
+
+.score {
+  color: #ffe9a8;
+}
+
+.identity,
+.turn-tag,
+.identity-reveal-tag {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  letter-spacing: 0.04em;
+}
+
+.turn-tag.you {
+  border-color: rgba(245, 197, 66, 0.38);
+  background: rgba(245, 197, 66, 0.16);
+  color: #ffe9a8;
+}
+
+.turn-tag.ai {
+  border-color: rgba(120, 214, 174, 0.3);
+  background: rgba(120, 214, 174, 0.14);
+  color: #c9f5e2;
+}
+
+.pass-bubble {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 40, 32, 0.92);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- 牌背：保留原色相，只加内框与更实的投影 ---------- */
+
+.mini-back,
+.deck-card,
+.hand-back {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(145deg, #22356b, #17244e 72%);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- 中央出牌区：柔和聚光 ---------- */
+
+.table-center {
+  border-radius: 18px;
+  background: radial-gradient(58% 54% at 50% 50%, rgba(255, 255, 255, 0.055), transparent 72%);
+}
+
+.center-caption {
+  color: #eef4ff;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.center-caption.free-lead {
+  color: #ffe9a8;
+}
+
+.center-panel h2 {
+  color: #ffe9a8;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 手牌区：底部柔光托盘 + 自己一侧信息 ---------- */
+
+.hand {
+  background: radial-gradient(72% 130% at 50% 100%, rgba(3, 16, 12, 0.7) 0%, rgba(3, 16, 12, 0.36) 45%, transparent 78%);
+}
+
+.hand-self {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 50, 39, 0.93), rgba(7, 26, 21, 0.93));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 8px 20px rgba(0, 0, 0, 0.3);
+  color: #9db0c9;
+}
+
+.self-name {
+  color: #f1f5ff;
+}
+
+/* ---------- 排序按钮 ---------- */
+
+.sort-btn {
+  background: rgba(8, 32, 26, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+  color: #c6d4ec;
+  font-weight: 600;
+}
+
+.sort-btn:hover {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+  color: #fff;
+}
+
+.sort-btn.on {
+  background: linear-gradient(180deg, #3f66ea, #2a49b8);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 6px 16px rgba(49, 86, 216, 0.35);
+  color: #fff;
+}
+
+/* ---------- 按钮（仅牌桌内） ---------- */
+
+.app button,
+.online-game-app button {
+  border-radius: 10px;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.app button:hover:not(:disabled),
+.online-game-app button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.app .primary,
+.online-game-app .primary {
+  background: linear-gradient(180deg, #4168ec, #2a4bc0);
+}
+
+.app .secondary,
+.online-game-app .secondary {
+  background: linear-gradient(180deg, #234a3e, #17332b);
+  color: #dbe7f7;
+}
+
+.app .ghost,
+.online-game-app .ghost {
+  background: rgba(8, 32, 26, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: #b8c6e2;
+}
+
+.app .reveal,
+.online-game-app .reveal {
+  background: linear-gradient(180deg, #8f55e8, #6934b6);
+}
+
+.app .cant,
+.online-game-app .cant {
+  background: linear-gradient(180deg, #4c232f, #371a23);
+  color: #ffc2c2;
+}
+
+/* ---------- 倒计时 ---------- */
+
+.countdown {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #cfe0f5;
+}
+
+.countdown.urgent {
+  background: rgba(255, 107, 107, 0.18);
+  color: #ff9d94;
+}
+
+/* ---------- 结算面板 ---------- */
+
+.result-overlay {
+  background: radial-gradient(120% 100% at 50% 40%, rgba(4, 16, 13, 0.62), rgba(2, 8, 7, 0.88));
+  backdrop-filter: blur(3px);
+}
+
+.result {
+  padding: 22px 24px;
+  border: 1px solid rgba(245, 197, 66, 0.28);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(15, 46, 36, 0.97), rgba(7, 26, 21, 0.97));
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.result h2 {
+  color: #ffe9a8;
+  letter-spacing: 0.04em;
+}
+
+.place-row,
+.standing-row {
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.place-row:first-child,
+.standing-row:first-child {
+  border-color: rgba(245, 197, 66, 0.34);
+  background: rgba(245, 197, 66, 0.08);
+}
+
+.section-title {
+  color: #9db0c9;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 公告条 ---------- */
+
+.table-announcement {
+  border-color: rgba(245, 197, 66, 0.75);
+  background: rgba(8, 22, 18, 0.94);
+  box-shadow:
+    0 14px 50px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(245, 197, 66, 0.18);
+  text-shadow: 0 2px 14px rgba(245, 197, 66, 0.35);
+}
+
+/* ---------- 单机开始页 ---------- */
+
+.lobby {
+  border: 1px solid rgba(245, 197, 66, 0.22);
+  background: linear-gradient(180deg, rgba(15, 46, 36, 0.94), rgba(7, 26, 21, 0.94));
+}
+
+.lobby h2 {
+  color: #ffe9a8;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 联机：记牌器 / 规则 / 计分面板 ---------- */
+
+.tracker-panel {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(15, 46, 36, 0.97), rgba(7, 26, 21, 0.97));
+}
+
+.rules-panel {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(15, 46, 36, 0.98), rgba(7, 26, 21, 0.98));
+}
+
+.tracker-toggle {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(180deg, #234a3e, #17332b) !important;
+}
