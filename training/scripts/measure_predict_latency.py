@@ -36,6 +36,9 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, _ = _load_checkpoint(checkpoint, device)
     server = ModelServer(model, device=device)
+    # The predict path only answers once the batcher thread runs, so the worker
+    # has to be started; without it every request would wait forever.
+    server.start_batch_worker()
 
     import threading
 
@@ -55,10 +58,13 @@ def main() -> None:
                 f"p95={sorted(durations)[int(0.95 * len(durations)) - 1]:7.2f}ms"
             )
 
-    bench("main-thread ")
-    thread = threading.Thread(target=bench, args=("worker-thread",))
-    thread.start()
-    thread.join()
+    try:
+        bench("main-thread ")
+        thread = threading.Thread(target=bench, args=("worker-thread",))
+        thread.start()
+        thread.join()
+    finally:
+        server.stop()
 
 
 if __name__ == "__main__":

@@ -41,6 +41,23 @@ def main() -> None:
         default=2.0,
         help="how long to wait for more requests before running a batch",
     )
+    parser.add_argument(
+        "--no-keep-alive",
+        action="store_true",
+        help="do not run the GPU clock boost thread between requests",
+    )
+    parser.add_argument(
+        "--max-queue-size",
+        type=int,
+        default=64,
+        help="how many prediction requests may wait for the batcher at once",
+    )
+    parser.add_argument(
+        "--request-timeout",
+        type=float,
+        default=120.0,
+        help="how long a request may wait for an answer before it fails",
+    )
     args = parser.parse_args()
 
     if args.device == "cuda" and not torch.cuda.is_available():
@@ -61,6 +78,9 @@ def main() -> None:
         port=args.port,
         batch_size=args.batch_size,
         batch_wait_ms=args.batch_wait_ms,
+        keep_alive=not args.no_keep_alive,
+        max_queue_size=args.max_queue_size,
+        request_timeout=args.request_timeout,
     )
     server.start()
     print("[serve] press Ctrl-C to stop")

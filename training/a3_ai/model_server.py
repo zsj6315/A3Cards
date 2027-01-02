@@ -60,7 +60,15 @@ def observation_from_payload(payload: dict[str, Any]) -> Observation:
 class _PendingRequest:
     """One queued prediction request."""
 
-    __slots__ = ("observation", "event", "result", "error", "picked_at", "forwarded_at")
+    __slots__ = (
+        "observation",
+        "event",
+        "result",
+        "error",
+        "picked_at",
+        "forwarded_at",
+        "cancelled",
+    )
 
     def __init__(self, observation: Observation) -> None:
         self.observation = observation
@@ -69,6 +77,7 @@ class _PendingRequest:
         self.error: Exception | None = None
         self.picked_at = 0.0
         self.forwarded_at = 0.0
+        self.cancelled = False
 
 
 class ModelServer:
@@ -83,6 +92,9 @@ class ModelServer:
         batch_size: int = 8,
         batch_wait_ms: float = 2.0,
         keep_alive: bool = True,
+        max_queue_size: int = 64,
+        request_timeout: float = 120.0,
+        max_body_bytes: int = 16 * 1024 * 1024,
     ) -> None:
         self.model = model
         self.device = device
@@ -92,14 +104,29 @@ class ModelServer:
         self.batch_size = max(1, batch_size)
         self.batch_wait = max(0.0, batch_wait_ms / 1000.0)
         self.keep_alive = keep_alive
+        self.max_queue_size = max(1, max_queue_size)
+        self.request_timeout = max(1.0, request_timeout)
+        self.max_body_bytes = max_body_bytes
         self._lock = threading.RLock()
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
-        self._queue: queue.Queue[_PendingRequest | None] = queue.Queue()
+        # A bounded queue: without a limit a stalled batch would let the queue
+        # grow until the process ran out of memory, and every client would wait
+        # forever instead of getting a fast error.
+        self._queue: queue.Queue[_PendingRequest | None] = queue.Queue(
+            maxsize=self.max_queue_size
+        )
         self._worker: threading.Thread | None = None
         self._keep_alive_thread: threading.Thread | None = None
+        self._stop_event = threading.Event()
         self.batches = 0
         self.requests = 0
+
+    @property
+    def queue_depth(self) -> int:
+        """Number of requests currently waiting for the batcher."""
+
+        return self._queue.qsize()
 
     def set_model(self, model: A3PolicyValueNet) -> None:
         with self._lock:
@@ -169,29 +196,32 @@ class ModelServer:
                 item.event.set()
 
     def _worker_loop(self) -> None:
-        while True:
-            first = self._queue.get()
+        while not self._stop_event.is_set():
+            try:
+                first = self._queue.get(timeout=0.1)
+            except queue.Empty:
+                continue
             if first is None:
                 self._queue.task_done()
                 break
-            batch = [first]
+            items = [first]
             deadline = time.perf_counter() + self.batch_wait
-            while len(batch) < self.batch_size:
+            while len(items) < self.batch_size:
                 remaining = deadline - time.perf_counter()
                 if remaining <= 0:
                     break
                 try:
-                    extra = self._queue.get(timeout=remaining)
+                    extra = self._queue.get(timeout=min(remaining, 0.1))
                 except queue.Empty:
-                    break
-                if extra is None:
-                    self._queue.task_done()
-                    break
-                batch.append(extra)
-            self.batches += 1
-            self.requests += len(batch)
-            self._process_batch(batch)
-            for _ in batch:
+                    continue
+                items.append(extra)
+            # A request whose waiter already timed out must not be forwarded.
+            batch = [item for item in items if not item.cancelled]
+            if batch:
+                self.batches += 1
+                self.requests += len(batch)
+                self._process_batch(batch)
+            for _ in items:
                 self._queue.task_done()
 
     def predict(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -201,13 +231,25 @@ class ModelServer:
         launch latency (~30 ms), not by arithmetic. Batching the requests that
         arrive while a batch is in flight amortises that latency and is what
         makes multi-shard strength runs finish in minutes instead of hours.
+
+        The request is bounded on both ends: a full queue and a stalled batch
+        both end in a ``TimeoutError`` instead of blocking the caller forever.
         """
 
         observation = observation_from_payload(payload)
         request = _PendingRequest(observation)
         started = time.perf_counter()
-        self._queue.put(request)
-        request.event.wait()
+        try:
+            self._queue.put(request, timeout=self.request_timeout)
+        except queue.Full:
+            raise TimeoutError(
+                f"model server queue is full ({self.max_queue_size} pending requests)"
+            ) from None
+        if not request.event.wait(timeout=self.request_timeout):
+            request.cancelled = True
+            raise TimeoutError(
+                f"model server did not answer within {self.request_timeout:.0f}s"
+            )
         finished = time.perf_counter()
         if request.error is not None:
             raise request.error
@@ -231,17 +273,24 @@ class ModelServer:
             import torch as _torch
 
             matrix = _torch.eye(64, device=self.device)
-            while True:
+            while not self._stop_event.is_set():
                 with _torch.no_grad():
                     matrix = matrix @ matrix.T
                     matrix = matrix / matrix.norm()
-                time.sleep(0.005)
+                self._stop_event.wait(0.005)
         except Exception:  # noqa: BLE001 - the keep-alive is best effort
             return
 
-    def start(self) -> None:
-        if self._httpd is not None:
+    def start_batch_worker(self) -> None:
+        """Start the batcher (and the optional GPU keep-alive) thread.
+
+        Exposed separately from :meth:`start` so that in-process benchmarks can
+        use the batched predict path without binding a TCP port.
+        """
+
+        if self._worker is not None:
             return
+        self._stop_event.clear()
         self._worker = threading.Thread(
             target=self._worker_loop,
             name="a3-model-batcher",
@@ -255,6 +304,11 @@ class ModelServer:
                 daemon=True,
             )
             self._keep_alive_thread.start()
+
+    def start(self) -> None:
+        self.start_batch_worker()
+        if self._httpd is not None:
+            return
         server = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -277,20 +331,57 @@ class ModelServer:
                 self.end_headers()
                 self.wfile.write(body)
 
+            def _drain_body(self) -> None:
+                """Consume an unread request body.
+
+                With HTTP/1.1 keep-alive the connection is reused, so a request
+                whose body was not read would be answered and then the *next*
+                request would start parsing in the middle of that body. Either
+                the body is read here or the connection is closed.
+                """
+
+                raw_length = self.headers.get("Content-Length")
+                if not raw_length:
+                    return
+                try:
+                    remaining = int(raw_length)
+                except ValueError:
+                    self.close_connection = True
+                    return
+                if remaining <= 0:
+                    return
+                try:
+                    self.rfile.read(remaining)
+                except OSError:
+                    self.close_connection = True
+
             def do_GET(self) -> None:  # noqa: N802 - stdlib API
                 if self.path == "/health":
-                    self._send(200, {"ok": True})
+                    self._send(200, {
+                        "ok": True,
+                        "batches": server.batches,
+                        "requests": server.requests,
+                        "queue_depth": server.queue_depth,
+                    })
                     return
                 self._send(404, {"error": "not found"})
 
             def do_POST(self) -> None:  # noqa: N802 - stdlib API
                 if self.path != "/predict":
+                    self._drain_body()
                     self._send(404, {"error": "not found"})
                     return
                 started = time.perf_counter()
+                body_consumed = False
                 try:
                     length = int(self.headers.get("Content-Length", "0"))
-                    payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                    if length > server.max_body_bytes:
+                        self.close_connection = True
+                        self._send(413, {"error": "request body too large"})
+                        return
+                    raw = self.rfile.read(length)
+                    body_consumed = True
+                    payload = json.loads(raw.decode("utf-8"))
                     parsed = time.perf_counter()
                     response = server.predict(payload)
                     predicted = time.perf_counter()
@@ -309,6 +400,8 @@ class ModelServer:
                         "total": (predicted - started) * 1000,
                     }
                 except Exception as error:  # noqa: BLE001 - return a readable benchmark error
+                    if not body_consumed:
+                        self._drain_body()
                     self._send(400, {"error": f"{type(error).__name__}: {error}"})
                     return
                 self._send(200, response)
@@ -316,9 +409,15 @@ class ModelServer:
             def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
                 return
 
-        self._httpd = ThreadingHTTPServer((self.host, self.port), Handler)
+        class _Server(ThreadingHTTPServer):
+            daemon_threads = True
+            # The listen backlog has to be set before the socket is bound,
+            # i.e. as a class attribute: assigning it after the server was
+            # constructed had no effect at all.
+            request_queue_size = 128
+
+        self._httpd = _Server((self.host, self.port), Handler)
         self._httpd.daemon_threads = True
-        self._httpd.request_queue_size = 128
         self._thread = threading.Thread(
             target=self._httpd.serve_forever,
             name="a3-model-server",
@@ -328,13 +427,27 @@ class ModelServer:
         print(f"[model-server] http://{self.host}:{self.port}/predict")
 
     def stop(self) -> None:
-        if self._httpd is None:
-            return
-        self._httpd.shutdown()
-        self._httpd.server_close()
-        self._httpd = None
+        self._stop_event.set()
+        httpd = self._httpd
+        if httpd is not None:
+            httpd.shutdown()
+            httpd.server_close()
+            self._httpd = None
         self._thread = None
-        self._queue.put(None)
         if self._worker is not None:
             self._worker.join(timeout=5)
             self._worker = None
+        if self._keep_alive_thread is not None:
+            self._keep_alive_thread.join(timeout=5)
+            self._keep_alive_thread = None
+        # Wake up the requests that are still waiting for an answer.
+        while True:
+            try:
+                item = self._queue.get_nowait()
+            except queue.Empty:
+                break
+            if item is None:
+                continue
+            item.error = RuntimeError("model server was stopped")
+            item.event.set()
+            self._queue.task_done()
