@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import statistics
 import sys
 import threading
 import time
-import urllib.request
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -29,15 +30,32 @@ def make_body(action_count: int) -> bytes:
 
 
 def worker(url: str, body: bytes, count: int, out: list[float]) -> None:
+    # One persistent connection per client: the TypeScript harness reuses a
+    # pooled keep-alive connection, so opening a new socket per request would
+    # measure connection setup instead of the model service.
+    parts = urllib.parse.urlsplit(url)
+    connection = http.client.HTTPConnection(
+        parts.hostname or "127.0.0.1",
+        parts.port or 80,
+        timeout=60,
+    )
+    headers = {
+        "content-type": "application/json",
+        "content-length": str(len(body)),
+    }
+    path = parts.path or "/predict"
     durations: list[float] = []
-    for _ in range(count):
-        start = time.perf_counter()
-        request = urllib.request.Request(
-            url, data=body, headers={"content-type": "application/json"}
-        )
-        with urllib.request.urlopen(request, timeout=60) as response:
+    try:
+        for _ in range(count):
+            start = time.perf_counter()
+            connection.request("POST", path, body=body, headers=headers)
+            response = connection.getresponse()
             response.read()
-        durations.append((time.perf_counter() - start) * 1000)
+            if response.status != 200:
+                raise RuntimeError(f"predict failed with status {response.status}")
+            durations.append((time.perf_counter() - start) * 1000)
+    finally:
+        connection.close()
     out.extend(durations)
 
 

@@ -12,44 +12,20 @@ Example:
 from __future__ import annotations
 
 import argparse
-import shutil
 import subprocess
 import sys
-import time
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from training.scripts.port_utils import resolve_port  # noqa: E402
+from training.scripts.server_utils import (  # noqa: E402
+    model_server,
+    tsx_prefix,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-
-def tsx_prefix() -> list[str]:
-    npx = shutil.which("npx")
-    if npx:
-        return [npx, "tsx"]
-    node = shutil.which("node")
-    cli = PROJECT_ROOT / "node_modules" / "tsx" / "dist" / "cli.mjs"
-    if node and cli.exists():
-        return [node, str(cli)]
-    raise SystemExit("neither npx nor node_modules/tsx was found")
-
-
-def wait_for_health(url: str, timeout: float = 180.0) -> None:
-    deadline = time.time() + timeout
-    last_error: Exception | None = None
-    while time.time() < deadline:
-        try:
-            with urllib.request.urlopen(url, timeout=2.0) as response:
-                if response.status == 200:
-                    return
-        except Exception as error:  # noqa: BLE001 - retry until the server is up
-            last_error = error
-        time.sleep(0.5)
-    raise SystemExit(f"model server did not become healthy: {last_error}")
 
 
 def run_worker(
@@ -147,32 +123,18 @@ def main() -> None:
     parts_dir.mkdir(parents=True, exist_ok=True)
 
     if args.model_url:
-        model_url = args.model_url
-        server = None
-        print(f"[gen] using existing model service {model_url}", flush=True)
+        print(f"[gen] using existing model service {args.model_url}", flush=True)
+        server_context = nullcontext((args.model_url, 0))
     else:
-        port = resolve_port(args.port)
-        server_command = [
-            sys.executable,
-            "-m",
-            "training.scripts.serve_model",
-            "--checkpoint",
+        server_context = model_server(
             args.checkpoint,
-            "--host",
-            "127.0.0.1",
-            "--port",
-            str(port),
-            "--device",
-            args.device,
-            "--batch-size",
-            str(args.batch_size),
-        ]
-        print(f"[gen] model server port={port}", flush=True)
-        server = subprocess.Popen(server_command, cwd=PROJECT_ROOT)
-        wait_for_health(f"http://127.0.0.1:{port}/health")
-        model_url = f"http://127.0.0.1:{port}/predict"
+            host="127.0.0.1",
+            port=args.port,
+            device=args.device,
+            batch_size=args.batch_size,
+        )
 
-    try:
+    with server_context as (model_url, _port):
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             futures = [
                 pool.submit(
@@ -200,13 +162,6 @@ def main() -> None:
                 for index in range(args.workers)
             ]
             parts = [future.result() for future in futures]
-    finally:
-        if server is not None:
-            server.terminate()
-            try:
-                server.wait(timeout=15)
-            except subprocess.TimeoutExpired:
-                server.kill()
 
     concat = subprocess.run(
         [

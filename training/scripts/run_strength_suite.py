@@ -18,46 +18,18 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
-import time
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from training.scripts.port_utils import resolve_port  # noqa: E402
+from training.scripts.server_utils import (  # noqa: E402
+    model_server,
+    parse_plan,
+    search_defaults,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-
-def parse_plan(text: str) -> list[tuple[int, int]]:
-    plan: list[tuple[int, int]] = []
-    for chunk in text.split(","):
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        if ":" not in chunk:
-            raise SystemExit(f"bad plan entry {chunk!r}, expected <games>:<seed>")
-        games_text, seed_text = chunk.split(":", 1)
-        plan.append((int(games_text), int(seed_text)))
-    if not plan:
-        raise SystemExit("--plan must contain at least one <games>:<seed> entry")
-    return plan
-
-
-def wait_for_health(url: str, timeout: float = 180.0) -> None:
-    deadline = time.time() + timeout
-    last_error: Exception | None = None
-    while time.time() < deadline:
-        try:
-            with urllib.request.urlopen(url, timeout=2.0) as response:
-                if response.status == 200:
-                    return
-        except Exception as error:  # noqa: BLE001 - retry until the server is up
-            last_error = error
-        time.sleep(0.5)
-    raise SystemExit(f"model server did not become healthy: {last_error}")
 
 
 def run_shard(
@@ -112,6 +84,7 @@ def run_shard(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    defaults = search_defaults()
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--plan", required=True, help="comma separated <games>:<seed> entries")
     parser.add_argument("--tag", required=True, help="prefix for the result files")
@@ -121,9 +94,11 @@ def main() -> None:
     parser.add_argument("--target", type=int, default=5)
     parser.add_argument("--max-rounds", type=int, default=4)
     parser.add_argument("--search-rollouts", type=int, default=0)
-    parser.add_argument("--search-topk", type=int, default=6)
-    parser.add_argument("--search-prior", type=float, default=0.15)
-    parser.add_argument("--search-max-actions", type=int, default=24)
+    parser.add_argument("--search-topk", type=int, default=defaults["topK"])
+    parser.add_argument("--search-prior", type=float, default=defaults["priorWeight"])
+    parser.add_argument(
+        "--search-max-actions", type=int, default=defaults["maxActions"]
+    )
     parser.add_argument("--device", default="cuda")
     parser.add_argument(
         "--batch-size",
@@ -132,6 +107,11 @@ def main() -> None:
         help="how many concurrent predictions the model server merges into one forward pass",
     )
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="overwrite existing result files (they are committed to git)",
+    )
     args = parser.parse_args()
 
     plan = parse_plan(args.plan)
@@ -139,29 +119,22 @@ def main() -> None:
     out_dir = PROJECT_ROOT / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    port = resolve_port(args.port, args.host)
-    print(f"[suite] model server port={port}", flush=True)
+    existing = [out_dir / f"{args.tag}_seed{seed}.json" for _, seed in plan]
+    clash = [path for path in existing if path.exists()]
+    if clash and not args.force:
+        raise SystemExit(
+            "refusing to overwrite existing result files: "
+            + ", ".join(path.name for path in clash)
+            + " (pass --force to overwrite)"
+        )
 
-    server_command = [
-        sys.executable,
-        "-m",
-        "training.scripts.serve_model",
-        "--checkpoint",
-        str(checkpoint),
-        "--host",
-        args.host,
-        "--port",
-        str(port),
-        "--device",
-        args.device,
-        "--batch-size",
-        str(args.batch_size),
-    ]
-    print(f"[suite] starting model server: {' '.join(server_command)}", flush=True)
-    server = subprocess.Popen(server_command, cwd=PROJECT_ROOT)
-    try:
-        wait_for_health(f"http://{args.host}:{port}/health")
-        model_url = f"http://{args.host}:{port}/predict"
+    with model_server(
+        checkpoint,
+        host=args.host,
+        port=args.port,
+        device=args.device,
+        batch_size=args.batch_size,
+    ) as (model_url, _port):
         results: list[Path] = []
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             futures = [
@@ -198,12 +171,6 @@ def main() -> None:
         )
         if summary.returncode != 0:
             raise SystemExit(f"summarize failed with exit {summary.returncode}")
-    finally:
-        server.terminate()
-        try:
-            server.wait(timeout=15)
-        except subprocess.TimeoutExpired:
-            server.kill()
 
 
 if __name__ == "__main__":
