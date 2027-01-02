@@ -34,11 +34,15 @@ training/
     reward.ts        局面价值与一步收益标签
     modelClient.ts   模型服务 HTTP 客户端（动作裁剪、重试、argmax）
     harness.ts       模型座位与启发式座位同桌的对局逻辑
+    teacher.ts       启发式教师的动作解析（推理侧与数据生成侧共用一份）
+    gameLoop.ts      对局循环纯函数（行动座位 / 阶段 / 施加动作）
+    cli.ts           命令行解析与搜索超参默认值（读 configs/search.defaults.json）
     benchmark.ts     模型 vs heuristic 强度 benchmark
     duel.ts          模型 A vs 模型 B 的直接配对 harness
     heuristicBaseline.ts 纯 heuristic 对照组（强度基线）
     tsconfig.json    独立 typecheck 配置（allowImportingTsExtensions）
-    configs/
+  configs/
+    search.defaults.json 推理侧搜索超参的唯一来源（rollouts/topK/priorWeight/maxActions）
     train.local.json 本机 RTX 4060 训练配置（CUDA + round/step reward）
     train.json       本地小步数配置
     train.server.json 服务器长训练配置
@@ -70,6 +74,7 @@ training/
     measure_throughput.py   模型服务在 N 个并发客户端下的吞吐
     measure_predict_latency.py 进程内推理延迟（不含 HTTP）
     port_utils.py       端口选择（Windows 会保留动态端口段，固定端口常被占用）
+    server_utils.py     驱动脚本共享工具（模型服务生命周期、健康检查、计划解析、搜索默认值）
     diagnostics/
       analyze_weakness.py  策略/value/rank 头的只读体检
       analyze_strength.py  离线强度统计
@@ -325,6 +330,14 @@ ssh -L 8765:127.0.0.1:8765 user@your-server
 ```
 
 Dashboard 每 `refresh_seconds` 秒拉一次 `/metrics.json`，显示 `policy_top1`、`policy_nll`、`value_mae`、`round_reward_mae`、`step_reward_mae`、`rank_acc`、`identity_acc`、strength `win_rate`、`avg_rank`、`avg_score_diff` 等。
+
+独立模型服务（`python -m training.scripts.serve_model`）的行为约定：
+
+- `POST /predict` 合批推理：队列有上限（`--max-queue-size`，默认 64），单个请求等待
+  上限 `--request-timeout`（默认 120 秒），超时返回错误而不是无限期挂住调用方；
+- `GET /health` 除了 `ok` 还会返回 `batches` / `requests` / `queue_depth`，方便确认合批效果；
+- `--no-keep-alive` 关掉「GPU 空闲时保持频率」的线程（它会一直占着 GPU，训练时别开）；
+- 端口用 `training/scripts/port_utils.py` 动态取（Windows 会保留动态端口段）。
 
 ### Benchmark
 
@@ -582,6 +595,25 @@ baseline win_rate=0.320  avg_rank=2.279
 当前对局里的机器人仍是启发式 `AiPlayer`；模型 + 搜索尚未接入线上对局，
 评估口径见 `training/bridge/benchmark.ts --search-*`。
 
+#### 评估脚本的硬约束（改脚本前先读这段）
+
+- **搜索超参只有一个来源**：`training/configs/search.defaults.json`
+  （`rollouts 6 / topK 6 / priorWeight 0.15 / maxActions 24`）。TypeScript 侧由
+  `training/bridge/cli.ts` 读取，Python 侧由 `training/scripts/server_utils.py:search_defaults()`
+  读取。改超参只改这个 JSON，不要在脚本里另写默认值。
+- **`duel.ts --games` 必须是 4 的倍数**：A 坐 `i%4`、B 坐 `(i+1)%4`，只有 4 的倍数
+  才能让两个模型各自覆盖全部四个座位；否则直接报错退出，不做静默偏置。
+- **`run_strength_suite.py` 不覆盖已有结果文件**：`training/strength/*.json` 是提交进
+  仓库的证据，同名重跑需要显式 `--force`；`--plan` 里出现重复 seed 会直接报错
+  （两个分片会写同一个文件，把 JSON 截断）。
+- **`compare_strength_pair.py` 会校验两次评估的计划一致**（seeds / games_per_seed /
+  target / max_rounds）：计划不同的两次运行不能配对，CI 没有意义。
+- **模型服务的生命周期由 `server_utils.model_server()` 统一管理**：上下文退出即回收
+  服务进程，健康检查失败也会回收；不要在脚本里自己 `Popen` 再单独写 `finally`。
+- **配对统计只有一份实现**：`training/a3_ai/strength_stats.py:report_paired()`。
+  「CI 下界 > 0 才算更强」这个判据在 `compare_models.py`、`compare_strength_pair.py`、
+  `summarize_strength_runs.py`、`compare_strength.py` 里都走它，不要各写各的。
+
 ### M2：把 M1 的搜索决策蒸馏进网络，再做策略迭代
 
 M1 之后的两步：
@@ -609,6 +641,13 @@ python training/scripts/gen_m2_data.py \
   --rollout-policy model --rollout-model-calls 1 --rollouts 6 --max-candidates 6 \
   --out training/data/m2_v2.jsonl
 ```
+
+> 数据分片先写 `*.jsonl.partial`，整轮跑完再改名：中途失败不会毁掉上一份数据集，
+> 被杀掉的进程也留下已经写完的部分。
+>
+> rollout 评估里同一批确定化世界是**并发**评估的（`rollout.ts:evaluateInWorlds`），
+> 否则模型 rollout 路径全串行，服务端合批失效：同一份配置（M2 v2 参数、单 worker）
+> 实测 49.3 s → 24.1 s，统计结果（searched / improved / mean_q_gain）完全一致。
 
 训练：v4 热启动 → M2（`train.m2.json`，1500 步、lr 2e-4）；M2 → M2 v2
 （`train.m2v2.json`，600 步、lr 1e-4）。
