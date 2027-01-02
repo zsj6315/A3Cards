@@ -20,88 +20,29 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import subprocess
 import sys
-import time
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from training.a3_ai.strength_stats import (  # noqa: E402
-    paired_bootstrap_ci,
-    paired_rank_summary,
-    sign_test,
+    print_paired_report,
+    report_paired,
 )
-from training.scripts.port_utils import resolve_port  # noqa: E402
+from training.scripts.server_utils import (  # noqa: E402
+    model_server,
+    parse_plan,
+    search_defaults,
+    tsx_prefix,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RESULT_KIND = "a3-duel-run"
 RESULT_VERSION = 1
-
-
-def tsx_prefix() -> list[str]:
-    npx = shutil.which("npx")
-    if npx:
-        return [npx, "tsx"]
-    node = shutil.which("node")
-    cli = PROJECT_ROOT / "node_modules" / "tsx" / "dist" / "cli.mjs"
-    if node and cli.exists():
-        return [node, str(cli)]
-    raise SystemExit("neither npx nor node_modules/tsx was found")
-
-
-def parse_plan(text: str) -> list[tuple[int, int]]:
-    plan: list[tuple[int, int]] = []
-    for chunk in text.split(","):
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        if ":" not in chunk:
-            raise SystemExit(f"bad plan entry {chunk!r}, expected <games>:<seed>")
-        games_text, seed_text = chunk.split(":", 1)
-        plan.append((int(games_text), int(seed_text)))
-    if not plan:
-        raise SystemExit("--plan must contain at least one <games>:<seed> entry")
-    return plan
-
-
-def wait_for_health(url: str, timeout: float = 180.0) -> None:
-    deadline = time.time() + timeout
-    last_error: Exception | None = None
-    while time.time() < deadline:
-        try:
-            with urllib.request.urlopen(url, timeout=2.0) as response:
-                if response.status == 200:
-                    return
-        except Exception as error:  # noqa: BLE001 - retry until the server is up
-            last_error = error
-        time.sleep(0.5)
-    raise SystemExit(f"model server did not become healthy: {last_error}")
-
-
-def start_server(checkpoint: str, port: int, device: str) -> subprocess.Popen:
-    command = [
-        sys.executable,
-        "-m",
-        "training.scripts.serve_model",
-        "--checkpoint",
-        checkpoint,
-        "--host",
-        "127.0.0.1",
-        "--port",
-        str(port),
-        "--device",
-        device,
-    ]
-    print(f"[duel] starting server: {' '.join(command)}", flush=True)
-    process = subprocess.Popen(command, cwd=PROJECT_ROOT)
-    wait_for_health(f"http://127.0.0.1:{port}/health")
-    return process
 
 
 def run_duel(
@@ -114,12 +55,12 @@ def run_duel(
     max_rounds: int,
     search_a: int,
     search_b: int,
-    search_a_topk: int = 6,
-    search_b_topk: int = 6,
-    search_a_prior: float = 0.15,
-    search_b_prior: float = 0.15,
-    search_a_max_actions: int = 24,
-    search_b_max_actions: int = 24,
+    search_a_topk: int,
+    search_b_topk: int,
+    search_a_prior: float,
+    search_b_prior: float,
+    search_a_max_actions: int,
+    search_b_max_actions: int,
 ) -> dict:
     command = [
         *tsx_prefix(),
@@ -175,6 +116,7 @@ def run_duel(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    defaults = search_defaults()
     parser.add_argument("--checkpoint-a")
     parser.add_argument("--checkpoint-b")
     parser.add_argument("--model-a-url", default="http://127.0.0.1:8777/predict")
@@ -184,12 +126,16 @@ def main() -> None:
     parser.add_argument("--max-rounds", type=int, default=4)
     parser.add_argument("--search-a-rollouts", type=int, default=0)
     parser.add_argument("--search-b-rollouts", type=int, default=0)
-    parser.add_argument("--search-a-topk", type=int, default=6)
-    parser.add_argument("--search-b-topk", type=int, default=6)
-    parser.add_argument("--search-a-prior", type=float, default=0.15)
-    parser.add_argument("--search-b-prior", type=float, default=0.15)
-    parser.add_argument("--search-a-max-actions", type=int, default=24)
-    parser.add_argument("--search-b-max-actions", type=int, default=24)
+    parser.add_argument("--search-a-topk", type=int, default=defaults["topK"])
+    parser.add_argument("--search-b-topk", type=int, default=defaults["topK"])
+    parser.add_argument("--search-a-prior", type=float, default=defaults["priorWeight"])
+    parser.add_argument("--search-b-prior", type=float, default=defaults["priorWeight"])
+    parser.add_argument(
+        "--search-a-max-actions", type=int, default=defaults["maxActions"]
+    )
+    parser.add_argument(
+        "--search-b-max-actions", type=int, default=defaults["maxActions"]
+    )
     parser.add_argument("--port-a", type=int, default=0, help="0 picks a free port")
     parser.add_argument("--port-b", type=int, default=0, help="0 picks a free port")
     parser.add_argument(
@@ -204,20 +150,29 @@ def main() -> None:
 
     plan = parse_plan(args.plan)
 
-    servers: list[subprocess.Popen] = []
     url_a = args.model_a_url
     url_b = args.model_b_url
-    port_a = resolve_port(args.port_a)
-    port_b = resolve_port(args.port_b)
-    if port_b == port_a:
-        port_b = resolve_port(0)
-    try:
+    with ExitStack() as stack:
         if args.checkpoint_a:
-            servers.append(start_server(args.checkpoint_a, port_a, args.device))
-            url_a = f"http://127.0.0.1:{port_a}/predict"
+            predict_a, _ = stack.enter_context(
+                model_server(
+                    args.checkpoint_a,
+                    host="127.0.0.1",
+                    port=args.port_a,
+                    device=args.device,
+                )
+            )
+            url_a = predict_a
         if args.checkpoint_b:
-            servers.append(start_server(args.checkpoint_b, port_b, args.device))
-            url_b = f"http://127.0.0.1:{port_b}/predict"
+            predict_b, _ = stack.enter_context(
+                model_server(
+                    args.checkpoint_b,
+                    host="127.0.0.1",
+                    port=args.port_b,
+                    device=args.device,
+                )
+            )
+            url_b = predict_b
 
         ranks_a: list[int] = []
         ranks_b: list[int] = []
@@ -256,44 +211,27 @@ def main() -> None:
             score_diffs.extend(float(value) for value in payload["score_diffs"])
 
         total = len(ranks_a)
-        wins_a = sum(1 for rank in ranks_a if rank == 1)
-        wins_b = sum(1 for rank in ranks_b if rank == 1)
+        report = report_paired(ranks_a, ranks_b)
 
         print("\n=== duel summary ===")
         print(
-            f"A games={total} wins={wins_a} win_rate={wins_a / total:.3f} "
-            f"top2_rate={sum(1 for r in ranks_a if r <= 2) / total:.3f} "
-            f"avg_rank={sum(ranks_a) / total:.3f}"
+            f"A games={total} wins={report['wins_model']} "
+            f"win_rate={report['win_rate_model']:.3f} "
+            f"top2_rate={report['top2_rate_model']:.3f} "
+            f"avg_rank={report['avg_rank_model']:.3f}"
         )
         print(
-            f"B games={total} wins={wins_b} win_rate={wins_b / total:.3f} "
-            f"top2_rate={sum(1 for r in ranks_b if r <= 2) / total:.3f} "
-            f"avg_rank={sum(ranks_b) / total:.3f}"
+            f"B games={total} wins={report['wins_baseline']} "
+            f"win_rate={report['win_rate_baseline']:.3f} "
+            f"top2_rate={report['top2_rate_baseline']:.3f} "
+            f"avg_rank={report['avg_rank_baseline']:.3f}"
         )
 
-        outcome = paired_rank_summary(ranks_a, ranks_b)
-        better, worse, tie = outcome["better"], outcome["worse"], outcome["tie"]
-        n, k, p_value = sign_test(better, worse)
-        print("\n=== paired ranks (lower is better) ===")
-        print(f"A better {better} / tie {tie} / B better {worse}")
-        print(f"sign test: n={n} k={k} two-sided p={p_value:.4f}")
-
-        low, high = paired_bootstrap_ci(ranks_a, ranks_b)
-        delta = (wins_a - wins_b) / total
-        print(f"\nwin_rate delta (A - B) = {delta:+.4f}")
-        print(f"paired bootstrap 95% CI: [{low:+.4f}, {high:+.4f}]")
+        print_paired_report(report, "A", "B")
         print(
             "avg score delta (A - B) = "
             f"{sum(score_diffs) / total:+.3f}"
         )
-
-        if high < 0:
-            verdict = "A is WEAKER than B (CI excludes 0)"
-        elif low > 0:
-            verdict = "A is STRONGER than B (CI excludes 0)"
-        else:
-            verdict = "no significant difference (CI includes 0)"
-        print(f"\nverdict: {verdict}")
 
         if args.out:
             out_path = Path(args.out)
@@ -311,15 +249,11 @@ def main() -> None:
                 "ranks_a": ranks_a,
                 "ranks_b": ranks_b,
                 "score_diffs": score_diffs,
+                "verdict": report["verdict"],
+                "ci_low": report["ci_low"],
+                "ci_high": report["ci_high"],
             }, indent=2) + "\n", encoding="utf-8")
             print(f"[duel] wrote {out_path}")
-    finally:
-        for server in servers:
-            server.terminate()
-            try:
-                server.wait(timeout=15)
-            except subprocess.TimeoutExpired:
-                server.kill()
 
 
 if __name__ == "__main__":

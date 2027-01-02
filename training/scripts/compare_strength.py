@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -29,26 +28,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from training.a3_ai.strength_stats import (
-    paired_bootstrap_ci,
-    paired_rank_summary,
-    sign_test,
+    report_paired,
+)
+from training.scripts.server_utils import (
+    search_defaults,
+    tsx_prefix,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 RESULT_KIND = "a3-strength-run"
 RESULT_VERSION = 1
-
-
-def tsx_prefix() -> list[str]:
-    npx = shutil.which("npx")
-    if npx:
-        return [npx, "tsx"]
-    node = shutil.which("node")
-    cli = PROJECT_ROOT / "node_modules" / "tsx" / "dist" / "cli.mjs"
-    if node and cli.exists():
-        return [node, str(cli)]
-    raise SystemExit("neither npx nor node_modules/tsx was found")
 
 
 def run_harness(script: str, args: list[str]) -> dict:
@@ -133,6 +123,7 @@ def write_result(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Model vs heuristic strength comparison")
+    defaults = search_defaults()
     parser.add_argument("--model-url", default="http://127.0.0.1:8777/predict")
     parser.add_argument("--games", type=int, default=40)
     parser.add_argument("--target", type=int, default=5)
@@ -152,9 +143,11 @@ def main() -> None:
         default=0,
         help="rollouts per candidate action for inference-side search (0 disables)",
     )
-    parser.add_argument("--search-topk", type=int, default=6)
-    parser.add_argument("--search-prior", type=float, default=0.15)
-    parser.add_argument("--search-max-actions", type=int, default=24)
+    parser.add_argument("--search-topk", type=int, default=defaults["topK"])
+    parser.add_argument("--search-prior", type=float, default=defaults["priorWeight"])
+    parser.add_argument(
+        "--search-max-actions", type=int, default=defaults["maxActions"]
+    )
     args = parser.parse_args()
 
     seeds = [int(value) for value in args.seeds.split(",") if value.strip()]
@@ -209,28 +202,34 @@ def main() -> None:
     print(f"model_errors={model_errors}")
     print(f"seeds={seeds} games_per_seed={args.games}")
 
-    outcome = paired_rank_summary(model_ranks, baseline_ranks)
-    better = outcome["better"]
-    worse = outcome["worse"]
-    tie = outcome["tie"]
-    n, k, p_value = sign_test(better, worse)
+    outcome = report_paired(model_ranks, baseline_ranks)
 
     print("\n=== paired ranks (lower is better) ===")
-    print(f"model better {better} / tie {tie} / baseline better {worse}")
-    print(f"sign test: n={n} k={k} two-sided p={p_value:.4f}")
+    print(
+        f"model better {outcome['better']} / tie {outcome['tie']} / "
+        f"baseline better {outcome['worse']}"
+    )
+    print(
+        f"sign test: n={outcome['sign_n']} k={outcome['sign_k']} "
+        f"two-sided p={float(outcome['sign_p']):.4f}"
+    )
 
-    low, high = paired_bootstrap_ci(model_ranks, baseline_ranks)
     print(
         f"\nwin_rate delta (model - baseline) = "
-        f"{model['win_rate'] - baseline['win_rate']:+.3f}"
+        f"{float(outcome['delta']):+.3f}"
     )
-    print(f"paired bootstrap 95% CI: [{low:+.3f}, {high:+.3f}]")
+    print(
+        f"paired bootstrap 95% CI: "
+        f"[{float(outcome['ci_low']):+.3f}, {float(outcome['ci_high']):+.3f}]"
+    )
 
-    rank_delta = sum(b - m for m, b in zip(model_ranks, baseline_ranks)) / games
     score_delta = sum(
         m - b for m, b in zip(model_score_diffs, baseline_score_diffs)
     ) / games
-    print(f"\navg rank delta (baseline - model) = {rank_delta:+.3f} (positive favours the model)")
+    print(
+        f"\navg rank delta (baseline - model) = "
+        f"{float(outcome['avg_rank_delta']):+.3f} (positive favours the model)"
+    )
     print(f"avg score delta (model - baseline) = {score_delta:+.3f}")
 
     if args.out:

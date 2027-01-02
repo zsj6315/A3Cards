@@ -19,9 +19,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from training.a3_ai.strength_stats import (
-    paired_bootstrap_ci,
-    paired_rank_summary,
-    sign_test,
+    print_paired_report,
+    report_paired,
 )
 
 RESULT_KIND = "a3-strength-run"
@@ -96,8 +95,7 @@ def main() -> None:
     if games == 0:
         raise SystemExit("the selected result files contain no games")
 
-    model_wins = sum(1 for rank in model_ranks if rank == 1)
-    baseline_wins = sum(1 for rank in baseline_ranks if rank == 1)
+    outcome = report_paired(model_ranks, baseline_ranks)
 
     print("=== inputs ===")
     for path in paths:
@@ -106,48 +104,27 @@ def main() -> None:
 
     print("\n=== summary (pooled) ===")
     print(
-        f"model    games={games} wins={model_wins} "
-        f"win_rate={model_wins / games:.3f} "
-        f"top2_rate={sum(1 for r in model_ranks if r <= 2) / games:.3f} "
-        f"avg_rank={sum(model_ranks) / games:.3f} "
+        f"model    games={outcome['games']} wins={outcome['wins_model']} "
+        f"win_rate={outcome['win_rate_model']:.3f} "
+        f"top2_rate={outcome['top2_rate_model']:.3f} "
+        f"avg_rank={outcome['avg_rank_model']:.3f} "
         f"avg_score_diff={sum(model_score_diffs) / games:.3f}"
     )
     print(
-        f"baseline games={games} wins={baseline_wins} "
-        f"win_rate={baseline_wins / games:.3f} "
-        f"top2_rate={sum(1 for r in baseline_ranks if r <= 2) / games:.3f} "
-        f"avg_rank={sum(baseline_ranks) / games:.3f} "
+        f"baseline games={outcome['games']} wins={outcome['wins_baseline']} "
+        f"win_rate={outcome['win_rate_baseline']:.3f} "
+        f"top2_rate={outcome['top2_rate_baseline']:.3f} "
+        f"avg_rank={outcome['avg_rank_baseline']:.3f} "
         f"avg_score_diff={sum(baseline_score_diffs) / games:.3f}"
     )
     print(f"model_errors={model_errors}")
 
-    outcome = paired_rank_summary(model_ranks, baseline_ranks)
-    better, worse, tie = outcome["better"], outcome["worse"], outcome["tie"]
-    n, k, p_value = sign_test(better, worse)
-
-    print("\n=== paired ranks (lower is better) ===")
-    print(f"model better {better} / tie {tie} / baseline better {worse}")
-    print(f"sign test: n={n} k={k} two-sided p={p_value:.4f}")
-
-    low, high = paired_bootstrap_ci(model_ranks, baseline_ranks)
-    delta = (model_wins - baseline_wins) / games
-    print(f"\nwin_rate delta (model - baseline) = {delta:+.4f}")
-    print(f"paired bootstrap 95% CI: [{low:+.4f}, {high:+.4f}]")
-
-    rank_delta = sum(b - m for m, b in zip(model_ranks, baseline_ranks)) / games
     score_delta = sum(
         m - b for m, b in zip(model_score_diffs, baseline_score_diffs)
     ) / games
-    print(f"avg rank delta (baseline - model) = {rank_delta:+.3f}")
     print(f"avg score delta (model - baseline) = {score_delta:+.3f}")
 
-    if high < 0:
-        verdict = "model is WEAKER than the heuristic baseline (CI excludes 0)"
-    elif low > 0:
-        verdict = "model is STRONGER than the heuristic baseline (CI excludes 0)"
-    else:
-        verdict = "no significant difference (CI includes 0)"
-    print(f"\nverdict: {verdict}")
+    print_paired_report(outcome, "model", "the heuristic baseline")
 
 
 if __name__ == "__main__":
