@@ -33,13 +33,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { AiPlayer } from '../../src/ai/AiPlayer.ts';
 import {
-  applyGameAction,
   createGame,
   rankByScore,
   scoreRound,
-  type GameAction,
   type GameState,
   type RoundResult,
   type Seat,
@@ -48,7 +45,6 @@ import {
 import {
   ACTION_TYPE,
   canReveal,
-  findActionIndex,
   proxyScore,
   toGameAction,
   type BridgeAction,
@@ -69,6 +65,9 @@ import {
   teacherRolloutPolicy,
   type RolloutPolicy,
 } from './rollout.ts';
+import { resolveTeacherIndex } from './teacher.ts';
+import { actorFor, applyOrThrow, phaseFor } from './gameLoop.ts';
+import { arg, numArg } from './cli.ts';
 import { positionValue, stepReward as computeStepReward } from './reward.ts';
 
 const SEATS: readonly Seat[] = [0, 1, 2, 3];
@@ -86,8 +85,8 @@ interface SearchOptions {
   readonly minMargin: number;
   readonly priorWeight: number;
   /**
-   * rollout 基础策略工厂：每个候选动作评估时新建一份，让模型策略的调用预算
-   * 按候选独立计算。
+   * rollout 基础策略工厂：每个确定化世界新建一份，让模型策略的调用预算按世界
+   * 独立计算（候选之间、世界之间待遇一致，Q 值才可比）。
    */
   readonly rolloutPolicy: () => RolloutPolicy;
 }
@@ -117,52 +116,15 @@ const stats = {
   modelCalls: 0,
 };
 
-function actionKey(type: number, cards: readonly string[] = []): string {
-  return `${type}:${[...cards].sort().join(',')}`;
-}
-
-function resolveIndex(actions: readonly BridgeAction[], key: string): number {
-  const index = findActionIndex(actions, key);
-  if (index < 0) stats.fallbacks += 1;
-  return index >= 0 ? index : 0;
-}
-
 function teacherIndex(
   game: GameState,
   seat: Seat,
   phase: BridgePhase,
   actions: readonly BridgeAction[],
 ): number {
-  const ai = new AiPlayer(seat);
-  if (phase === 'play') {
-    const decision = ai.choosePlay(game.round!);
-    if (!decision) return 0;
-    if ('pass' in decision) {
-      return resolveIndex(actions, actionKey(ACTION_TYPE.PASS));
-    }
-    return resolveIndex(
-      actions,
-      actionKey(ACTION_TYPE.PLAY, decision.play.cards),
-    );
-  }
-  if (phase === 'return') {
-    const cards = ai.chooseReturn(game);
-    return cards
-      ? resolveIndex(actions, actionKey(ACTION_TYPE.RETURN, cards))
-      : 0;
-  }
-  if (phase === 'pick') {
-    const card = ai.choosePick(game);
-    return card
-      ? resolveIndex(actions, actionKey(ACTION_TYPE.PICK, [card]))
-      : 0;
-  }
-  if (phase === 'reveal') {
-    return ai.shouldRevealSolo(game)
-      ? resolveIndex(actions, actionKey(ACTION_TYPE.REVEAL))
-      : resolveIndex(actions, actionKey(ACTION_TYPE.DECLINE_REVEAL));
-  }
-  return 0;
+  const resolution = resolveTeacherIndex(game, seat, phase, actions);
+  if (resolution.fallback) stats.fallbacks += 1;
+  return resolution.index;
 }
 
 /* ------------------------------------------------------------------ */
@@ -325,8 +287,10 @@ async function evaluateCandidates(
 /**
  * 由搜索结果构造软目标。
  *
- * - teacherMode = 'heuristic'：与 v3/v4 一致，软目标是 softmax(Q/τ)，并向教师的
- *   one-hot 混入 teacherMix；搜索增益不足 minMargin 时退回教师 one-hot。
+ * - teacherMode = 'heuristic'：与 v3/v4 一致，软目标是 softmax(scores/τ)，并向教师
+ *   的 one-hot 混入 teacherMix；搜索增益不足 minMargin 时退回教师 one-hot。
+ *   scores 在有模型策略时是 Q + 先验奖励（与模型候选一致的口径），没有模型
+ *   策略时就是纯 Q。
  * - teacherMode = 'model'：参考动作是「模型候选 + rollout 评估」选出的动作
  *   （即 M1-sys 的决策），软目标是 softmax((Q + 先验奖励)/τ) 并向该参考动作混入
  *   teacherMix。这就是在蒸馏 M1-sys 的决策分布。
@@ -502,34 +466,6 @@ function pushSample(
   return sample;
 }
 
-function actorFor(game: GameState): Seat | null {
-  if (game.phase === 'playing') return game.round?.turn ?? null;
-  if (game.phase === 'returning' && game.inter) {
-    const entry = Object.entries(game.inter.pendingReturn)
-      .find(([, count]) => count > 0);
-    return entry ? Number(entry[0]) as Seat : null;
-  }
-  if (game.phase === 'picking' && game.inter) {
-    return game.inter.pickSequence[game.inter.pickIndex] ?? null;
-  }
-  return null;
-}
-
-function phaseFor(game: GameState): BridgePhase | null {
-  if (game.phase === 'playing') return 'play';
-  if (game.phase === 'returning') return 'return';
-  if (game.phase === 'picking') return 'pick';
-  return null;
-}
-
-function applyOrThrow(game: GameState, action: GameAction): GameState {
-  const result = applyGameAction(game, action);
-  if (!result.ok) {
-    throw new Error(`search self-play action failed: ${result.error}`);
-  }
-  return result.state;
-}
-
 function finalizeSamples(
   samples: RawSample[],
   scores: readonly number[],
@@ -575,7 +511,11 @@ async function playMatch(
   client: ModelClient | null,
 ): Promise<RawSample[]> {
   const rng = makeRng(seed);
-  let game = applyOrThrow(createGame({ target, seed }), { type: 'START_ROUND' });
+  let game = applyOrThrow(
+    createGame({ target, seed }),
+    { type: 'START_ROUND' },
+    'search self-play',
+  );
   const samples: RawSample[] = [];
   let revealConsidered = false;
   let roundsStarted = 1;
@@ -585,7 +525,7 @@ async function playMatch(
     steps += 1;
 
     if (game.phase === 'lobby') {
-      game = applyOrThrow(game, { type: 'START_ROUND' });
+      game = applyOrThrow(game, { type: 'START_ROUND' }, 'search self-play');
       revealConsidered = false;
       roundsStarted += 1;
       continue;
@@ -593,7 +533,7 @@ async function playMatch(
 
     if (game.phase === 'roundOver') {
       if (roundsStarted >= maxRounds) break;
-      game = applyOrThrow(game, { type: 'START_ROUND' });
+      game = applyOrThrow(game, { type: 'START_ROUND' }, 'search self-play');
       revealConsidered = false;
       roundsStarted += 1;
       continue;
@@ -625,7 +565,11 @@ async function playMatch(
         if (sample) {
           const before = positionValue(game, soloSeat, sample.sideSeats);
           if (decision.action.type === ACTION_TYPE.REVEAL) {
-            game = applyOrThrow(game, { type: 'REVEAL', player: soloSeat });
+            game = applyOrThrow(
+              game,
+              { type: 'REVEAL', player: soloSeat },
+              'search self-play',
+            );
             sample.stepReward = computeStepReward(
               before,
               positionValue(game, soloSeat, sample.sideSeats),
@@ -658,7 +602,7 @@ async function playMatch(
     const action = toGameAction(seat, decision.action);
     if (!action) break;
     const before = positionValue(game, seat, sample.sideSeats);
-    game = applyOrThrow(game, action);
+    game = applyOrThrow(game, action, 'search self-play');
     sample.stepReward = computeStepReward(
       before,
       positionValue(game, seat, sample.sideSeats),
@@ -707,18 +651,12 @@ function serialize(sample: RawSample): string {
   });
 }
 
-function arg(name: string, fallback: string): string {
-  const index = process.argv.indexOf(`--${name}`);
-  if (index < 0) return fallback;
-  return process.argv[index + 1] ?? fallback;
-}
-
 async function main(): Promise<void> {
-  const matches = Math.max(1, Number(arg('matches', '2')));
-  const target = Math.max(1, Number(arg('target', '5')));
-  const maxSamples = Math.max(1, Number(arg('max-samples', '2000')));
-  const maxRounds = Math.max(1, Number(arg('max-rounds', '8')));
-  const seed = Math.max(1, Number(arg('seed', '1')));
+  const matches = Math.max(1, numArg('matches', 2));
+  const target = Math.max(1, numArg('target', 5));
+  const maxSamples = Math.max(1, numArg('max-samples', 2000));
+  const maxRounds = Math.max(1, numArg('max-rounds', 8));
+  const seed = Math.max(1, numArg('seed', 1));
   const out = arg('out', 'training/data/search.jsonl');
   const modelUrl = arg('model-url', '');
   const behavior = arg('behavior', 'teacher') as BehaviorMode;
@@ -744,16 +682,16 @@ async function main(): Promise<void> {
   }
   const client = modelUrl ? new ModelClient(modelUrl) : null;
 
-  const rolloutCallBudget = Math.max(0, Number(arg('rollout-model-calls', '3')));
+  const rolloutCallBudget = Math.max(0, numArg('rollout-model-calls', 3));
 
   const options: SearchOptions = {
-    rollouts: Math.max(1, Number(arg('rollouts', '6'))),
-    maxCandidates: Math.max(2, Number(arg('max-candidates', '6'))),
-    maxActions: Math.max(2, Number(arg('max-actions', '24'))),
-    temperature: Math.max(0.05, Number(arg('temperature', '0.5'))),
-    teacherMix: Math.min(1, Math.max(0, Number(arg('teacher-mix', '0.2')))),
-    minMargin: Math.max(0, Number(arg('min-margin', '0.15'))),
-    priorWeight: Number(arg('prior-weight', '0.15')),
+    rollouts: Math.max(1, numArg('rollouts', 6)),
+    maxCandidates: Math.max(2, numArg('max-candidates', 6)),
+    maxActions: Math.max(2, numArg('max-actions', 24)),
+    temperature: Math.max(0.05, numArg('temperature', 0.5)),
+    teacherMix: Math.min(1, Math.max(0, numArg('teacher-mix', 0.2))),
+    minMargin: Math.max(0, numArg('min-margin', 0.15)),
+    priorWeight: numArg('prior-weight', 0.15),
     rolloutPolicy: rolloutMode === 'model'
       ? () => modelRolloutPolicy(client as ModelClient, rolloutCallBudget)
       : () => teacherRolloutPolicy,
@@ -761,28 +699,36 @@ async function main(): Promise<void> {
 
   const samples: RawSample[] = [];
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  // 增量落盘：每局写完就追加，中途失败也不会丢掉已经生成的数据。
-  fs.writeFileSync(out, '', 'utf8');
-  const handle = fs.openSync(out, 'a');
-  for (let match = 0; match < matches && samples.length < maxSamples; match += 1) {
-    const matchSamples = await playMatch(
-      target,
-      seed + match * 101,
-      maxRounds,
-      options,
-      behavior,
-      teacherMode,
-      client,
-    );
-    samples.push(...matchSamples);
-    const chunk = matchSamples.map(serialize).join('\n');
-    if (chunk.length > 0) fs.writeSync(handle, `${chunk}\n`);
+  // 先写临时文件，整轮跑完再改名：中途失败不会毁掉上一份数据集，
+  // 同时仍然每局追加，进程被杀也留下已完成的部分。
+  const partial = `${out}.partial`;
+  fs.writeFileSync(partial, '', 'utf8');
+  const handle = fs.openSync(partial, 'a');
+  try {
+    for (let match = 0; match < matches && samples.length < maxSamples; match += 1) {
+      const matchSamples = await playMatch(
+        target,
+        seed + match * 101,
+        maxRounds,
+        options,
+        behavior,
+        teacherMode,
+        client,
+      );
+      samples.push(...matchSamples);
+      const chunk = matchSamples.map(serialize).join('\n');
+      if (chunk.length > 0) fs.writeSync(handle, `${chunk}\n`);
+    }
+  } finally {
+    fs.closeSync(handle);
   }
-  fs.closeSync(handle);
 
   if (samples.length === 0) {
     throw new Error('search self-play generated no samples');
   }
+
+  // 数据完整后再改名：此时 out 要么是上一份完整数据，要么就是这一份。
+  fs.renameSync(partial, out);
 
   const counts: Record<string, number> = {};
   for (const sample of samples) {

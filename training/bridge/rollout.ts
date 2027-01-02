@@ -214,22 +214,29 @@ export function sampleWorlds(
   return worlds;
 }
 
-/** 在共享世界上评估一个候选动作的平均得分。 */
+/**
+ * 在共享世界上评估一个候选动作的平均得分。
+ *
+ * 各世界并发评估：世界之间互不影响（各自的世界状态、各自的策略实例），并发
+ * 才能让模型服务把多个 rollout 的推理请求合并成一次前向。串行评估时服务端
+ * 合批完全失效，模型 rollout 的数据生成会慢一个数量级。
+ */
 export async function evaluateInWorlds(
   worlds: readonly RolloutWorld[],
   seat: Seat,
   action: BridgeAction,
   makePolicy: RolloutPolicyFactory,
 ): Promise<number | null> {
-  let sum = 0;
-  let seen = 0;
-  for (const world of worlds) {
+  const values = await Promise.all(worlds.map(async (world) => {
     rolloutStats.rollouts += 1;
     const value = await rolloutInWorld(world, seat, action, makePolicy());
-    if (value === null) {
-      rolloutStats.aborted += 1;
-      continue;
-    }
+    if (value === null) rolloutStats.aborted += 1;
+    return value;
+  }));
+  let sum = 0;
+  let seen = 0;
+  for (const value of values) {
+    if (value === null) continue;
     sum += value;
     seen += 1;
   }
