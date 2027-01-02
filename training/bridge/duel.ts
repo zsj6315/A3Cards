@@ -9,32 +9,23 @@
 
 import type { Seat } from '../../src/game/index.ts';
 import { ModelClient } from './modelClient.ts';
-import { playHarnessGame, type SearchConfig } from './harness.ts';
-
-function arg(name: string, fallback: string): string {
-  const index = process.argv.indexOf(`--${name}`);
-  if (index < 0) return fallback;
-  return process.argv[index + 1] ?? fallback;
-}
-
-function searchConfig(prefix: string): SearchConfig | null {
-  const rollouts = Math.max(0, Number(arg(`${prefix}-rollouts`, '0')));
-  if (rollouts <= 0) return null;
-  return {
-    rollouts,
-    topK: Math.max(2, Number(arg(`${prefix}-topk`, '6'))),
-    priorWeight: Number(arg(`${prefix}-prior`, '0.15')),
-    maxActions: Math.max(2, Number(arg(`${prefix}-max-actions`, '24'))),
-  };
-}
+import { playHarnessGame } from './harness.ts';
+import { arg, numArg, searchConfig, type SearchConfig } from './cli.ts';
 
 async function main(): Promise<void> {
   const urlA = arg('model-a-url', 'http://127.0.0.1:8777/predict');
   const urlB = arg('model-b-url', 'http://127.0.0.1:8778/predict');
-  const games = Math.max(1, Number(arg('games', '8')));
-  const target = Math.max(1, Number(arg('target', '5')));
-  const maxRounds = Math.max(1, Number(arg('max-rounds', '4')));
-  const seed = Math.max(1, Number(arg('seed', '1')));
+  const games = Math.max(1, numArg('games', 8));
+  const target = Math.max(1, numArg('target', 5));
+  const maxRounds = Math.max(1, numArg('max-rounds', 4));
+  const seed = Math.max(1, numArg('seed', 1));
+  // 座位安排是 A 坐 i%4、B 坐 (i+1)%4，只有局数是 4 的倍数时两种模型才各自
+  // 覆盖全部四个座位；否则结论里带着座位偏置，所以直接拒绝。
+  if (games % 4 !== 0) {
+    throw new Error(
+      `--games must be a multiple of 4 so that both models play every seat, got ${games}`,
+    );
+  }
   const searchA = searchConfig('search-a');
   const searchB = searchConfig('search-b');
 
@@ -44,6 +35,8 @@ async function main(): Promise<void> {
   const ranksA: number[] = [];
   const ranksB: number[] = [];
   const scoreDiffs: number[] = [];
+  const timingA = { modelMs: 0, searchMs: 0, decisions: 0 };
+  const timingB = { modelMs: 0, searchMs: 0, decisions: 0 };
   let modelMs = 0;
   let searchMs = 0;
   let decisions = 0;
@@ -69,6 +62,19 @@ async function main(): Promise<void> {
     modelMs += outcome.timing.modelMs;
     searchMs += outcome.timing.searchMs;
     decisions += outcome.timing.decisions;
+    // 耗时按座位归属：A、B 都是模型，合并统计看不出是谁慢。
+    const seatTimingA = outcome.timingBySeat.get(seatA);
+    const seatTimingB = outcome.timingBySeat.get(seatB);
+    if (seatTimingA) {
+      timingA.modelMs += seatTimingA.modelMs;
+      timingA.searchMs += seatTimingA.searchMs;
+      timingA.decisions += seatTimingA.decisions;
+    }
+    if (seatTimingB) {
+      timingB.modelMs += seatTimingB.modelMs;
+      timingB.searchMs += seatTimingB.searchMs;
+      timingB.decisions += seatTimingB.decisions;
+    }
     ranksA.push(outcome.ranks[seatA]);
     ranksB.push(outcome.ranks[seatB]);
     scoreDiffs.push(outcome.scores[seatA] - outcome.scores[seatB]);
@@ -94,6 +100,28 @@ async function main(): Promise<void> {
       search_ms: searchMs,
       model_ms_per_decision: decisions > 0 ? modelMs / decisions : 0,
       search_ms_per_decision: decisions > 0 ? searchMs / decisions : 0,
+      a: {
+        decisions: timingA.decisions,
+        model_ms: timingA.modelMs,
+        search_ms: timingA.searchMs,
+        model_ms_per_decision: timingA.decisions > 0
+          ? timingA.modelMs / timingA.decisions
+          : 0,
+        search_ms_per_decision: timingA.decisions > 0
+          ? timingA.searchMs / timingA.decisions
+          : 0,
+      },
+      b: {
+        decisions: timingB.decisions,
+        model_ms: timingB.modelMs,
+        search_ms: timingB.searchMs,
+        model_ms_per_decision: timingB.decisions > 0
+          ? timingB.modelMs / timingB.decisions
+          : 0,
+        search_ms_per_decision: timingB.decisions > 0
+          ? timingB.searchMs / timingB.decisions
+          : 0,
+      },
     },
     ranks_a: ranksA,
     ranks_b: ranksB,

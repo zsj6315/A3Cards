@@ -20,17 +20,19 @@ export interface ModelPrediction {
   readonly indexMap: number[];
   /** 与 subset 等长的策略概率。 */
   readonly policy: number[];
-  readonly valueTeam: number;
-  readonly valueScore: number;
 }
 
 export interface PredictOptions {
   /** 必须保留在子集里的动作下标（例如启发式教师的动作）。 */
   readonly mustInclude?: number;
-  /** 动作上限，超出时按代理分数裁剪。 */
-  readonly cap?: number;
-  /** 网络错误时的重试次数。 */
-  readonly retries?: number;
+}
+
+/** 网络错误时的重试次数。 */
+const PREDICT_RETRIES = 2;
+
+/** /predict 的响应体（只用得到策略概率）。 */
+interface PredictPayload {
+  policy?: number[];
 }
 
 export class ModelClient {
@@ -40,19 +42,13 @@ export class ModelClient {
     this.url = url;
   }
 
-  get endpoint(): string {
-    return this.url;
-  }
-
   async predict(
     observation: BridgeObservation,
     options: PredictOptions = {},
   ): Promise<ModelPrediction> {
-    const cap = options.cap ?? MODEL_ACTION_CAP;
-    const retries = options.retries ?? 2;
     const { subset, indexMap } = selectActionsForModel(
       observation.actions,
-      cap,
+      MODEL_ACTION_CAP,
       options.mustInclude ?? -1,
     );
 
@@ -69,13 +65,9 @@ export class ModelClient {
       })),
     });
 
-    let payload: {
-      policy?: number[];
-      value_team?: number;
-      value_score?: number;
-    } | null = null;
+    let payload: PredictPayload | null = null;
     let lastError: unknown = null;
-    for (let attempt = 0; attempt <= retries; attempt += 1) {
+    for (let attempt = 0; attempt <= PREDICT_RETRIES; attempt += 1) {
       try {
         const response = await fetch(this.url, {
           method: 'POST',
@@ -87,7 +79,7 @@ export class ModelClient {
             `model server HTTP ${response.status}: ${await response.text()}`,
           );
         }
-        payload = await response.json() as typeof payload;
+        payload = await response.json() as PredictPayload;
         lastError = null;
         break;
       } catch (error) {
@@ -112,19 +104,7 @@ export class ModelClient {
       subset,
       indexMap,
       policy: policy.map((value) => Number(value)),
-      valueTeam: Number(payload.value_team ?? 0),
-      valueScore: Number(payload.value_score ?? 0),
     };
-  }
-
-  /** 取策略概率最高的合法动作，返回它在原始合法动作列表中的下标。 */
-  async bestIndex(
-    observation: BridgeObservation,
-    options: PredictOptions = {},
-  ): Promise<number> {
-    const prediction = await this.predict(observation, options);
-    const local = policyArgmax(prediction.policy, prediction.subset);
-    return prediction.indexMap[local] ?? 0;
   }
 }
 

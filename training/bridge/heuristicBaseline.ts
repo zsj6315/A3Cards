@@ -6,103 +6,20 @@
  * The result is the baseline the trained model has to beat.
  */
 
-import { AiPlayer } from '../../src/ai/AiPlayer.ts';
 import {
-  applyGameAction,
   createGame,
   rankByScore,
-  type GameAction,
-  type GameState,
   type Seat,
 } from '../../src/game/index.ts';
 import {
   ACTION_TYPE,
   canReveal,
-  findActionIndex,
   toGameAction,
-  type BridgeAction,
-  type BridgePhase,
 } from './legalActions.ts';
 import { buildObservation } from './observation.ts';
-
-function actionKey(type: number, cards: readonly string[] = []): string {
-  return `${type}:${[...cards].sort().join(',')}`;
-}
-
-function resolveIndex(
-  actions: readonly BridgeAction[],
-  key: string,
-): number {
-  const index = findActionIndex(actions, key);
-  return index >= 0 ? index : 0;
-}
-
-function heuristicIndex(
-  game: GameState,
-  seat: Seat,
-  phase: BridgePhase,
-  actions: readonly BridgeAction[],
-): number {
-  const ai = new AiPlayer(seat);
-  if (phase === 'play') {
-    const decision = ai.choosePlay(game.round!);
-    if (!decision) return 0;
-    if ('pass' in decision) {
-      return resolveIndex(actions, actionKey(ACTION_TYPE.PASS));
-    }
-    return resolveIndex(
-      actions,
-      actionKey(ACTION_TYPE.PLAY, decision.play.cards),
-    );
-  }
-  if (phase === 'return') {
-    const cards = ai.chooseReturn(game);
-    return cards
-      ? resolveIndex(actions, actionKey(ACTION_TYPE.RETURN, cards))
-      : 0;
-  }
-  if (phase === 'pick') {
-    const card = ai.choosePick(game);
-    return card
-      ? resolveIndex(actions, actionKey(ACTION_TYPE.PICK, [card]))
-      : 0;
-  }
-  return ai.shouldRevealSolo(game)
-    ? resolveIndex(actions, actionKey(ACTION_TYPE.REVEAL))
-    : resolveIndex(actions, actionKey(ACTION_TYPE.DECLINE_REVEAL));
-}
-
-function actorFor(game: GameState): Seat | null {
-  if (game.phase === 'playing') return game.round?.turn ?? null;
-  if (game.phase === 'returning' && game.inter) {
-    const entry = Object.entries(game.inter.pendingReturn)
-      .find(([, count]) => count > 0);
-    return entry ? Number(entry[0]) as Seat : null;
-  }
-  if (game.phase === 'picking' && game.inter) {
-    return game.inter.pickSequence[game.inter.pickIndex] ?? null;
-  }
-  return null;
-}
-
-function phaseFor(game: GameState): BridgePhase | null {
-  if (game.phase === 'playing') return 'play';
-  if (game.phase === 'returning') return 'return';
-  if (game.phase === 'picking') return 'pick';
-  return null;
-}
-
-function applyOrThrow(game: GameState, action: GameAction): GameState {
-  const result = applyGameAction(game, action);
-  if (!result.ok) throw new Error(`benchmark action failed: ${result.error}`);
-  return result.state;
-}
-
-function arg(name: string, fallback: string): string {
-  const index = process.argv.indexOf(`--${name}`);
-  if (index < 0) return fallback;
-  return process.argv[index + 1] ?? fallback;
-}
+import { heuristicIndex } from './teacher.ts';
+import { actorFor, applyOrThrow, phaseFor } from './gameLoop.ts';
+import { numArg } from './cli.ts';
 
 function runGame(
   gameIndex: number,
@@ -114,6 +31,7 @@ function runGame(
   let game = applyOrThrow(
     createGame({ target, seed: seed + gameIndex * 101 }),
     { type: 'START_ROUND' },
+    'benchmark',
   );
   let revealConsidered = false;
   let roundsStarted = 1;
@@ -184,10 +102,10 @@ function runGame(
 }
 
 function main(): void {
-  const games = Math.max(1, Number(arg('games', '8')));
-  const target = Math.max(1, Number(arg('target', '5')));
-  const maxRounds = Math.max(1, Number(arg('max-rounds', '8')));
-  const seed = Math.max(1, Number(arg('seed', '1')));
+  const games = Math.max(1, numArg('games', 8));
+  const target = Math.max(1, numArg('target', 5));
+  const maxRounds = Math.max(1, numArg('max-rounds', 8));
+  const seed = Math.max(1, numArg('seed', 1));
 
   let wins = 0;
   let top2 = 0;

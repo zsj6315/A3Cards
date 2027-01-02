@@ -20,7 +20,7 @@ import {
   evaluateInWorlds,
   sampleWorlds,
   teacherRolloutPolicy,
-  type RolloutPolicy,
+  type RolloutPolicyFactory,
 } from './rollout.ts';
 
 export interface SearchPolicyOptions {
@@ -30,8 +30,6 @@ export interface SearchPolicyOptions {
   /** 模型先验的权重：score = Q(a) + priorWeight * log(policy(a))。 */
   readonly priorWeight: number;
   readonly seed: number;
-  /** rollout 基础策略，默认启发式教师。 */
-  readonly rolloutPolicy?: RolloutPolicy;
 }
 
 export interface SearchDecision {
@@ -111,9 +109,9 @@ export async function searchChoose(
     return { index: priorIndex, candidates, values, priorIndex };
   }
 
-  const makeRolloutPolicy = options.rolloutPolicy
-    ? () => options.rolloutPolicy as RolloutPolicy
-    : () => teacherRolloutPolicy;
+  // 启发式教师是无状态的，但仍然按「每个世界一份」的契约走工厂：这样换成模型
+  // 策略时，调用预算才会按世界独立计算，Q 值才可比。
+  const makeRolloutPolicy: RolloutPolicyFactory = () => teacherRolloutPolicy;
   for (const index of candidates) {
     const mean = await evaluateInWorlds(worlds, seat, actions[index], makeRolloutPolicy);
     values.push(mean);

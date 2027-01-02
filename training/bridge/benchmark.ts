@@ -7,33 +7,20 @@
 
 import type { Seat } from '../../src/game/index.ts';
 import { ModelClient } from './modelClient.ts';
-import { playHarnessGame, type SearchConfig } from './harness.ts';
+import { playHarnessGame } from './harness.ts';
+import { arg, numArg, searchConfig } from './cli.ts';
 
 let modelErrors = 0;
-
-function arg(name: string, fallback: string): string {
-  const index = process.argv.indexOf(`--${name}`);
-  if (index < 0) return fallback;
-  return process.argv[index + 1] ?? fallback;
-}
 
 async function main(): Promise<void> {
   const modelUrl = arg('model-url', 'http://127.0.0.1:8766/predict');
   const client = new ModelClient(modelUrl);
-  const games = Math.max(1, Number(arg('games', '8')));
-  const target = Math.max(1, Number(arg('target', '5')));
-  const maxRounds = Math.max(1, Number(arg('max-rounds', '8')));
-  const seed = Math.max(1, Number(arg('seed', '1')));
+  const games = Math.max(1, numArg('games', 8));
+  const target = Math.max(1, numArg('target', 5));
+  const maxRounds = Math.max(1, numArg('max-rounds', 8));
+  const seed = Math.max(1, numArg('seed', 1));
 
-  const searchRollouts = Math.max(0, Number(arg('search-rollouts', '0')));
-  const search: SearchConfig | null = searchRollouts > 0
-    ? {
-      rollouts: searchRollouts,
-      topK: Math.max(2, Number(arg('search-topk', '6'))),
-      priorWeight: Number(arg('search-prior', '0.15')),
-      maxActions: Math.max(2, Number(arg('search-max-actions', '24'))),
-    }
-    : null;
+  const search = searchConfig('search');
 
   let wins = 0;
   let top2 = 0;

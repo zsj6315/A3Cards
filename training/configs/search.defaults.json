@@ -1,0 +1,6 @@
+{
+  "rollouts": 6,
+  "topK": 6,
+  "priorWeight": 0.15,
+  "maxActions": 24
+}
